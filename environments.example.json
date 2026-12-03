@@ -1,0 +1,5 @@
+{
+  "https://foo.corp.com:443": {"name": "ALPHA", "color": "#9AD0F5"},
+  "https://bar.baz.com:8802": {"name": "BRAVO", "color": "#F5D49A"},
+  "https://qux.example.org:443": {"name": "CHARLIE", "color": "#D5A6F0"}
+}

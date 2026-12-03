@@ -1,0 +1,7 @@
+dist/
+*.jar
+*.jar.tmp
+*environments*.json
+!environments.example.json
+__pycache__/
+*.pyc
