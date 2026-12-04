@@ -79,7 +79,7 @@ def _dist(a, b):
 
 def Build(theme_key):
 	"""Role -> java.awt.Color dict for theme_key (unknown keys fall back), plus 'key', 'is_dark' and 'syntax'.
-	Surface steps follow the grey steps of the native look and feel. Returns a fresh dict each call."""
+	Surface steps follow the gray steps of the native look and feel. Returns a fresh dict each call."""
 	key = ThemeKey(theme_key)
 	if key not in _CACHE:
 		data = lib.Themes.AVAILABLE_THEMES[key]
@@ -98,7 +98,7 @@ def Build(theme_key):
 		if _dist(muted, bg) < 60:
 			muted = _mix(fg, bg, 0.45)
 		# secondary text (unselected tabs, keys, hints) is painted on raised panel faces, where a theme's gutter-number
-		# colour is often too faint to read
+		# color is often too faint to read
 		muted = _toward(muted, fg, up(0.13), MUTED_CONTRAST)
 		caret = _hex(ui['caret'])
 		accent = caret if _dist(caret, fg) > 90 else _hex(syn.get('class') or syn['keyword'])

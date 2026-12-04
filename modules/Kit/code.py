@@ -137,7 +137,7 @@ def _origins(obj, create, owner=None):
 	"""The prop -> original map of obj: on obj itself for a JComponent; on owner (a JComponent the caller names) in a
 	weak map for anything else that owner holds, such as a table's TableColumn, so the originals die with the owner even
 	when an original reaches back to obj (a column's renderer that holds its table); else in a Designer-lifetime weak
-	map, for objects whose originals never reach back to them (colours, borders)."""
+	map, for objects whose originals never reach back to them (colors, borders)."""
 	if isinstance(obj, JComponent):
 		m = obj.getClientProperty(ORIG_KEY)
 		if m is None and create:
@@ -185,7 +185,7 @@ def _inherited(obj, prop):
 
 def Set(obj, prop, value, getter=None, owner=None):
 	"""obj.set<prop>(value); the first time, the current value (obj.get<prop>() or getter) is remembered for Reset, or
-	None for an inherited colour/font, so Reset makes it inherit again instead of pinning the parent's value. owner:
+	None for an inherited color/font, so Reset makes it inherit again instead of pinning the parent's value. owner:
 	the JComponent holding a non-component obj (see _origins); Remembered and Reset must name the same one."""
 	m = _origins(obj, True, owner)
 	if not m.containsKey(prop):

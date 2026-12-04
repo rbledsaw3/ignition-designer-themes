@@ -8,7 +8,7 @@ Start the Designer with one extra JVM argument and it adds three buttons to the 
 - a default-theme button.
 
 A theme recolors the Designer's look and feel, editors, tables and trees, icons and the
-design canvas. Optionally, the menu bar is also coloured by environment and a status-bar field names the environment.
+design canvas. Optionally, the menu bar is also colored by environment and a status-bar field names the environment.
 
 The theme code is Jython. It ships as one jar containing:
 - the theme modules

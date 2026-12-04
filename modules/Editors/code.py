@@ -1,5 +1,5 @@
 # Editors layer of the Designer theme: the text surfaces. RSyntaxTextArea editors with their gutter, fold and error
-# strips (token colours from the palette's syntax roles), the JIDE expression CodeEditor, the Output Console and
+# strips (token colors from the palette's syntax roles), the JIDE expression CodeEditor, the Output Console and
 # Script Console documents, and the autocomplete windows.
 # ApplyTree(root, pal) themes a subtree (call it again to switch), RevertTree(root) restores it exactly.
 # Originals live in Kit (first capture wins), listeners are Kit.Listen'ed once; nothing here outlives a reload.
@@ -62,7 +62,7 @@ TOKEN_ROLES = (
 ERROR_TOKENS = ('ERROR_IDENTIFIER', 'ERROR_NUMBER_FORMAT', 'ERROR_STRING_DOUBLE', 'ERROR_CHAR')
 
 # JIDE com.jidesoft.editor.tokenmarker.Token ids -> role: NULL, COMMENT1, COMMENT2, LITERAL1, LITERAL2, LABEL,
-# KEYWORD1-3, OPERATOR. INVALID (10) takes the error colour; other ids keep their meaning on the theme fg.
+# KEYWORD1-3, OPERATOR. INVALID (10) takes the error color; other ids keep their meaning on the theme fg.
 JIDE_ROLES = {0: 'base', 1: 'comment', 2: 'comment', 3: 'string', 4: 'variable', 5: 'function', 6: 'keyword',
 	7: 'function', 8: 'class', 9: 'keyword'}
 JIDE_INVALID = 10
@@ -85,7 +85,7 @@ def _mix(a, b, t):
 
 
 def Role(pal, role):
-	"""The syntax colour for role; a theme that omits it falls back to a related role, then to base."""
+	"""The syntax color for role; a theme that omits it falls back to a related role, then to base."""
 	syn = pal['syntax']
 	base = syn.get('base', pal['fg'])
 	if role == 'function':
@@ -105,7 +105,7 @@ def _linear(v):
 
 
 def Contrast(a, b):
-	"""WCAG contrast ratio of two colours (linear luminance), 1-21."""
+	"""WCAG contrast ratio of two colors (linear luminance), 1-21."""
 	la = 0.2126 * _linear(a.getRed()) + 0.7152 * _linear(a.getGreen()) + 0.0722 * _linear(a.getBlue())
 	lb = 0.2126 * _linear(b.getRed()) + 0.7152 * _linear(b.getGreen()) + 0.0722 * _linear(b.getBlue())
 	if la < lb:
@@ -136,7 +136,7 @@ def GutterBg(pal):
 
 
 def Scheme(pal):
-	"""The RSyntaxTextArea SyntaxScheme for pal: every token a plain Style in its role colour, shared per theme."""
+	"""The RSyntaxTextArea SyntaxScheme for pal: every token a plain Style in its role color, shared per theme."""
 	key = pal['key']
 	scheme = _schemes.get(key)
 	if scheme is None:
@@ -213,7 +213,7 @@ def _kind(c):
 
 
 def _set(obj, prop, value, getter=None):
-	"""Kit.Set, skipped when obj already shows value; on a JComponent the prop is recorded for _reset, and a colour or
+	"""Kit.Set, skipped when obj already shows value; on a JComponent the prop is recorded for _reset, and a color or
 	font it only inherited from its parent is recorded as such (Kit would capture the parent's value)."""
 	kit = lib.Kit
 	had, _ = kit.Remembered(obj, prop)
@@ -228,7 +228,7 @@ def _set(obj, prop, value, getter=None):
 
 
 def _inherits(obj, prop):
-	"""True when obj only shows its parent's colour/font for prop: never set, and Component's getter is not overridden
+	"""True when obj only shows its parent's color/font for prop: never set, and Component's getter is not overridden
 	(RTextAreaBase keeps its own background and reports it unset)."""
 	if prop not in INHERITED or getattr(obj, 'is%sSet' % prop)():
 		return False
@@ -394,7 +394,7 @@ def _apply_strip(strip, pal):
 # ---- JIDE CodeEditor (expressions) ----------------------------------------------------------------
 
 def JideStyles(base, pal):
-	"""A new JIDE SyntaxStyleSchema from base: role colours by token id, font style and effects kept."""
+	"""A new JIDE SyntaxStyleSchema from base: role colors by token id, font style and effects kept."""
 	from com.jidesoft.editor import SyntaxStyle, SyntaxStyleSchema
 	out = SyntaxStyleSchema()
 	for i in range(128):
@@ -466,7 +466,7 @@ def _console_kind(pane):
 
 
 def RunColors(kind, pal):
-	"""Native run colour -> theme colour for a console document (java HashMap, read by the insert filter)."""
+	"""Native run color -> theme color for a console document (java HashMap, read by the insert filter)."""
 	runs = HashMap()
 	if kind == 'output':
 		runs.put(Color.black, pal['fg'])
@@ -477,7 +477,7 @@ def RunColors(kind, pal):
 
 
 def _themed_attrs(runs, attrs):
-	"""attrs with a mapped foreground swapped for its theme colour and the native one kept under RUN_ATTR."""
+	"""attrs with a mapped foreground swapped for its theme color and the native one kept under RUN_ATTR."""
 	if runs is None or attrs is None or not attrs.isDefined(StyleConstants.Foreground):
 		return attrs
 	if attrs.isDefined(RUN_ATTR):
@@ -494,7 +494,7 @@ def _themed_attrs(runs, attrs):
 
 
 class _RunFilter(DocumentFilter):
-	"""Recolours runs as they are inserted (OutputConsole writes stdout black, stderr red), then defers to the native
+	"""Recolors runs as they are inserted (OutputConsole writes stdout black, stderr red), then defers to the native
 	filter it wraps."""
 	designerThemesEdit = True
 
@@ -546,7 +546,7 @@ def _leaves(doc):
 
 
 def _sweep(doc, runs):
-	"""Recolour the existing runs of doc (themed again from their native colour on a theme switch)."""
+	"""Recolor the existing runs of doc (themed again from their native color on a theme switch)."""
 	edits = []
 	for leaf in _leaves(doc):
 		attrs = leaf.getAttributes()
@@ -558,7 +558,7 @@ def _sweep(doc, runs):
 
 
 def _unsweep(doc):
-	"""Put every recoloured run of doc back to its native attributes."""
+	"""Put every recolored run of doc back to its native attributes."""
 	edits = []
 	for leaf in _leaves(doc):
 		attrs = leaf.getAttributes()
@@ -585,7 +585,7 @@ def _named_styles(doc):
 
 
 def _theme_styles(doc, runs):
-	"""Recolour the document's named styles (ConsolePanel's emphasize/error), so later output follows."""
+	"""Recolor the document's named styles (ConsolePanel's emphasize/error), so later output follows."""
 	for style in _named_styles(doc):
 		if style.isDefined(RUN_ATTR):
 			native = style.getAttribute(RUN_ATTR)
@@ -640,8 +640,8 @@ def _revert_console(pane):
 # ---- autocomplete ---------------------------------------------------------------------------------
 
 class _CompletionCells(ListCellRenderer):
-	"""Wraps a completion provider's renderer (Ignition's CompletionListRenderer hard-sets light colours on every
-	call) and recolours what it returns. Components it touched are kept for the revert."""
+	"""Wraps a completion provider's renderer (Ignition's CompletionListRenderer hard-sets light colors on every
+	call) and recolors what it returns. Components it touched are kept for the revert."""
 	designerThemesEdit = True
 
 	def __init__(self, inner, pal):

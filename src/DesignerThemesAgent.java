@@ -57,7 +57,7 @@ public final class DesignerThemesAgent {
 		}
 	}
 
-	/** The already-loaded class of that name, or null; never loads or initialises anything itself. */
+	/** The already-loaded class of that name, or null; never loads or initializes anything itself. */
 	private static Class<?> loaded(Instrumentation inst, String name) {
 		for (Class<?> c : inst.getAllLoadedClasses()) {
 			if (name.equals(c.getName())) return c;

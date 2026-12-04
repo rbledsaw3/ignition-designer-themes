@@ -1,20 +1,20 @@
 # Components layer of the Designer theme: what a component paints itself that the Laf layer cannot reach. Synth only
-# re-resolves UIResource colours, so a colour or border that a constructor or later code set as a plain value shows
+# re-resolves UIResource colors, so a color or border that a constructor or later code set as a plain value shows
 # through every updateUI: IgnitionLookAndFeel$Colors fills (PaletteFrame, FilterablePalette, BottomButtonPanel, the
 # JSON property editor's Color.WHITE rows), black label and key text, and line borders built from Color.WHITE,
-# Colors.Border or a UIManager colour copied at construction (NavTreePanel's tree, PropertyEditorFrame,
-# StandardBannerPanel, TreeTablePanel, SimpleTreeTable). Fills a paintComponent draws from static colours with no setter
+# Colors.Border or a UIManager color copied at construction (NavTreePanel's tree, PropertyEditorFrame,
+# StandardBannerPanel, TreeTablePanel, SimpleTreeTable). Fills a paintComponent draws from static colors with no setter
 # (NodeEditor's gutter, PaddingEditor's box) are repainted by a zero-inset decorator border, which paints after
-# paintComponent and before the children. JIDE's LabeledTextField copies its text field's colours before that field is
-# refreshed, so it is resynced after every Laf refresh. Components whose own code sets a colour again on every hover,
+# paintComponent and before the children. JIDE's LabeledTextField copies its text field's colors before that field is
+# refreshed, so it is resynced after every Laf refresh. Components whose own code sets a color again on every hover,
 # selection, enable, message or fade frame (the named query editor's tabs, the binding type list, LinkButtons, the
 # welcome pages' create tiles, the status bar message and user badge) carry a listener that themes the new value.
 #
 # ApplyTree(root, pal) themes a subtree after Laf (again with another palette to switch); RevertTree(root) restores it.
 # Every change is a Kit.Set (first capture wins) and the props this layer set are listed on the component, so a theme
 # switch or a reload of these modules still reverts exactly. Values set here are plain Colors, which Laf's updateUI keeps.
-# Never touched: design canvases (Kit.IsExcluded, also above root), colour-value displays and style previews, the
-# Editors layer's text surfaces, cell renderers and editors with their hosts' colours (the Renderers layer), and
+# Never touched: design canvases (Kit.IsExcluded, also above root), color-value displays and style previews, the
+# Editors layer's text surfaces, cell renderers and editors with their hosts' colors (the Renderers layer), and
 # component classes a project script defined in Jython.
 
 from java.awt import BasicStroke, Color, Insets, RenderingHints
@@ -33,7 +33,7 @@ BUSY_KEY = 'designerThemes.comp.busy'  # set while this layer changes a held com
 HOLD_KEY = 'comp.hold'  # Kit.Listen key of the hold listener
 
 # Subtrees this layer never enters: the Editors layer's text surfaces, cell renderers (Renderers layer), and
-# components that display a value rather than chrome (a colour swatch, a style preview).
+# components that display a value rather than chrome (a color swatch, a style preview).
 SKIP = frozenset([
 	'org.fife.ui.rtextarea.RTextScrollPane',
 	'org.fife.ui.rtextarea.RTextArea',
@@ -50,17 +50,17 @@ SKIP = frozenset([
 	'com.inductiveautomation.perspective.designer.styles.editors.ColorPickerTextField',
 	'com.inductiveautomation.perspective.designer.styles.preview.StylePreviewBlock',
 ])
-# Renderer hosts: their own border is chrome (NavTreePanel's tree, TreeTablePanel's table and header); their colours
+# Renderer hosts: their own border is chrome (NavTreePanel's tree, TreeTablePanel's table and header); their colors
 # and their children (renderer pane, cell editor) belong to the Renderers layer.
 HOSTS = frozenset(['javax.swing.JTable', 'javax.swing.JTree', 'javax.swing.JList', 'javax.swing.table.JTableHeader'])
 BORDERLESS = frozenset(['com.inductiveautomation.ignition.client.jsonedit.BorderlessField'])
-# JIDE LabeledTextField (QuickFilterField: every filter box) copies its text field's colours in setEnabled, which its
-# updateUI calls before the text field's own updateUI runs, so after any refresh it shows the previous theme's colours.
+# JIDE LabeledTextField (QuickFilterField: every filter box) copies its text field's colors in setEnabled, which its
+# updateUI calls before the text field's own updateUI runs, so after any refresh it shows the previous theme's colors.
 LABELED = frozenset(['com.jidesoft.swing.LabeledTextField'])
 # Vision's rulers paint their ticks in Color.black (no setter): on a dark theme a mid-tone ruler keeps them readable.
 RULERS = frozenset(['com.inductiveautomation.ignition.designer.designable.Ruler'])
 NODE_EDITOR = 'com.inductiveautomation.ignition.client.jsonedit.NodeEditor'
-# Components whose own code sets a colour or border again on every state change: FancyQueryTabs$Tab.updateStyle on
+# Components whose own code sets a color or border again on every state change: FancyQueryTabs$Tab.updateStyle on
 # hover and selection, ItemSelectionPanel$ItemLabel.setSelected, CreateResourceTile.refresh, LinkButton on enable and
 # press, ConcurrentUsersButton.setFadeValue on every fade frame, NodeEditor$MainEditor.updateEditorState on hover
 # (HOVER_BACKGROUND, then Color.WHITE). A listener themes the new value, which becomes the original RevertTree restores.
@@ -72,8 +72,8 @@ HOLD = frozenset([
 	'com.inductiveautomation.ignition.client.util.gui.LinkButton',
 	'com.inductiveautomation.ignition.designer.concurrency.ui.ConcurrentUsersButton',
 ])
-# Owners whose code recolours a child on every call, and the fields holding it: StatusBar.setMessage forces its message
-# label to Color.black (setErrorMessage to Color.red); a binding preview label takes a colour per received value.
+# Owners whose code recolors a child on every call, and the fields holding it: StatusBar.setMessage forces its message
+# label to Color.black (setErrorMessage to Color.red); a binding preview label takes a color per received value.
 HOLD_FIELDS = {
 	'com.inductiveautomation.ignition.designer.gui.StatusBar': ('label',),
 	'com.inductiveautomation.perspective.designer.workspace.bindingeditor.BindingEditor$PreviewPanel$PreviewLabel':
@@ -83,9 +83,9 @@ HOLD_PROPS = frozenset(['background', 'foreground', 'border'])
 # RoundRectPanel (the welcome pages' cards and create tiles) strokes its outline in its foreground: a line, not text.
 ROUND = frozenset(['com.inductiveautomation.ignition.designer.workspacewelcome.RoundRectPanel'])
 # TitledBorder subclasses whose users cast the border back (CategorySectionBorder.setChanged), so a copy cannot replace
-# them: only the title colour (EditorBorder.FIELD_BORDER_FONT_COLOR, Color.BLACK) is themed, on the instance itself.
+# them: only the title color (EditorBorder.FIELD_BORDER_FONT_COLOR, Color.BLACK) is themed, on the instance itself.
 TITLED_INPLACE = frozenset(['com.inductiveautomation.ignition.designer.sqltags.editor.borders.CategorySectionBorder'])
-# Classes whose paintComponent fills from static colours with no setter (repainted by _Overlay).
+# Classes whose paintComponent fills from static colors with no setter (repainted by _Overlay).
 OVERLAY_KINDS = {
 	NODE_EDITOR + '$MainEditor': 'row',
 	NODE_EDITOR + '$ChildEditors': 'children',
@@ -98,10 +98,10 @@ OVERLAY_KINDS = {
 OVERLAY = frozenset(OVERLAY_KINDS.values())
 NODE_EDITORS = frozenset([NODE_EDITOR])
 ROOT_BORDER = NODE_EDITOR + '$RootEditorBorder'
-# The border classes MapBorder can recolour (exact classes: a subclass may paint differently).
+# The border classes MapBorder can recolor (exact classes: a subclass may paint differently).
 BORDER_CLASSES = frozenset(['javax.swing.border.CompoundBorder', 'javax.swing.border.MatteBorder',
 	'javax.swing.border.LineBorder', 'javax.swing.border.TitledBorder'])
-# A Swing class a project script defined in Jython: its colours are the script's choice, so it is walked through but
+# A Swing class a project script defined in Jython: its colors are the script's choice, so it is walked through but
 # never repainted here (a script-defined canvas is one, and Kit.IsExcluded does not name it).
 SCRIPT_PREFIX = 'org.python.proxies.'
 
@@ -119,13 +119,13 @@ PRIMARY = Color(0x47A9E6)
 BG_ROLES = {'FFFFFF': 'input', 'FAFAFB': 'surface', 'F1F1F1': 'surface', 'EDF0F4': 'raised', 'E6EAEE': 'raised',
 	'DADDE0': 'menu', 'D8D8D8': 'menu', 'C0C5CA': 'border'}
 # Strong fills that are chrome, not meaning (Colors.Primary as an active fill); dark themes only, since a light theme
-# keeps the white text these carry readable only on the native colour. Never selection_bg: some dark palettes make it
+# keeps the white text these carry readable only on the native color. Never selection_bg: some dark palettes make it
 # bright (hotdog-stand's is luma 236).
 STRONG_ROLES = {'47A9E6': 'accent_fill'}
 # Other light neutrals by luma, highest first; anything darker than the last step is already dark and kept.
 LADDER = ((253, 'input'), (246, 'surface'), (225, 'raised'), (205, 'menu'), (150, 'border'))
 
-# Memo caches only (Java class -> kind, static fields read once, mapped colours per palette); a reload rebuilds them.
+# Memo caches only (Java class -> kind, static fields read once, mapped colors per palette); a reload rebuilds them.
 # Layer state lives on the components (PROPS_KEY, THEME_KEY, Kit's originals and marks).
 _kinds = {}
 _holds = {}
@@ -140,7 +140,7 @@ def _kit():
 	return lib.Kit
 
 
-# ---- colour mapping ------------------------------------------------------------------------------
+# ---- color mapping ------------------------------------------------------------------------------
 
 def _luma(c):
 	return 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue()
@@ -174,7 +174,7 @@ def _alpha(new, orig):
 
 
 def MapBackground(c, pal):
-	"""The theme colour for a native light chrome fill c, or None to keep c (dark fills, accents and badges carry
+	"""The theme color for a native light chrome fill c, or None to keep c (dark fills, accents and badges carry
 	meaning). A tinted pastel (hover, active, warning row) keeps a trace of its hue."""
 	if c is None:
 		return None
@@ -200,8 +200,8 @@ def MapBackground(c, pal):
 
 
 def MapForeground(c, pal):
-	"""The theme colour for native text c: dark neutrals become fg, mid greys fg_muted; on a dark theme a dark accent
-	is lifted toward white. None keeps c (light text sits on a coloured fill that is kept or made dark)."""
+	"""The theme color for native text c: dark neutrals become fg, mid grays fg_muted; on a dark theme a dark accent
+	is lifted toward white. None keeps c (light text sits on a colored fill that is kept or made dark)."""
 	if c is None:
 		return None
 	L = _luma(c)
@@ -217,8 +217,8 @@ def MapForeground(c, pal):
 
 
 def MapLine(c, pal):
-	"""The theme colour for a native neutral line c (a separator or frame); a near-white line is a fill-coloured spacer
-	and follows MapBackground. Coloured lines (focus, error) are kept."""
+	"""The theme color for a native neutral line c (a separator or frame); a near-white line is a fill-colored spacer
+	and follows MapBackground. Colored lines (focus, error) are kept."""
 	if c is None or _sat(c) >= 0.25:
 		return None
 	L = _luma(c)
@@ -270,7 +270,7 @@ def MapBorder(b, pal):
 
 
 def _mapped(fn, c, pal):
-	"""fn(c, pal) memoised per palette and ARGB value (the colour maps are pure)."""
+	"""fn(c, pal) memoized per palette and ARGB value (the color maps are pure)."""
 	if c is None:
 		return None
 	key = (fn.__name__, pal['key'], c.getRGB())
@@ -301,8 +301,8 @@ def _ruler(v, pal):
 # ---- static fills repainted by a decorator border ------------------------------------------------
 
 class _Overlay(AbstractBorder):
-	"""Zero-inset decorator: paints the wrapped border, then repaints in theme colours a fill the component's own
-	paintComponent just drew from static colours (no setter reaches them), before the children paint. mode 'gutter':
+	"""Zero-inset decorator: paints the wrapped border, then repaints in theme colors a fill the component's own
+	paintComponent just drew from static colors (no setter reaches them), before the children paint. mode 'gutter':
 	NodeEditor's 18 px gutter, its 1 px edge and the indent guides; 'box': PaddingEditor's outlined round rect;
 	'button': the query browser's EditButton, whose whole face (fill, lines, icon, text) is drawn again. Not a
 	UIResource, so a later updateUI keeps it."""
@@ -361,7 +361,7 @@ class _Overlay(AbstractBorder):
 
 	def _button(self, c, g2):
 		"""The face from the button's own state flags, the accent around a hovered or focused one, then its icon
-		(recoloured to the text colour) and text centred as its paintComponent centres them."""
+		(recolored to the text color) and text centered as its paintComponent centers them."""
 		f = self.faces
 		enabled = c.isEnabled()
 		over = _field(c, 'isMouseOver')
@@ -396,7 +396,7 @@ class _Overlay(AbstractBorder):
 		g2.drawString(text, x + iw + gap, r.y + (r.height - fm.getHeight()) // 2 + fm.getAscent())
 
 	def _icon(self, icon, color):
-		"""A copy of the button's vector icon in color, made once per colour."""
+		"""A copy of the button's vector icon in color, made once per color."""
 		if icon is None:
 			return None
 		out = self.icons.get(color.getRGB())
@@ -441,7 +441,7 @@ def _static(obj, name):
 
 
 def _overlay(c, kind, border, pal):
-	"""The decorator for a component whose paintComponent fills from static colours, or None when this one does not.
+	"""The decorator for a component whose paintComponent fills from static colors, or None when this one does not.
 	'row' (NodeEditor$MainEditor: gutter and guides), 'children' (the root's ChildEditors), 'node' (the root NodeEditor,
 	whose RootEditorBorder draws the gutter), 'padding' (MarginAndPaddingEditor$PaddingEditor)."""
 	if kind == 'button':
@@ -546,7 +546,7 @@ def _theme_prop(c, prop, mapper, pal, check=None, getter=None, keep=False):
 
 
 def _candidate(c):
-	"""Cheap first look at a component of no special kind that this layer has not themed: a plain colour or a
+	"""Cheap first look at a component of no special kind that this layer has not themed: a plain color or a
 	Matte/Line/Titled/Compound border, the only things the generic rules map. Most components carry neither."""
 	b = c.getBorder()
 	if b is not None:
@@ -560,7 +560,7 @@ def _candidate(c):
 
 def _kind(c):
 	"""'skip', 'host', 'field', 'labeled', 'ruler', 'round', 'script', an OVERLAY_KINDS kind or '' for c's class;
-	memoised."""
+	memoized."""
 	jc = _kit().JavaClass(c)
 	k = _kinds.get(jc)
 	if k is None:
@@ -651,7 +651,7 @@ def _apply_comp(c, k, pal):
 	else:
 		_theme_prop(c, 'Border', MapBorder, pal, _plain_value, keep=keep)
 	if k != 'host':
-		_colours(c, k, pal, keep)
+		_colors(c, k, pal, keep)
 	_title(c, pal)
 	if held:
 		_hold(c, pal)
@@ -659,7 +659,7 @@ def _apply_comp(c, k, pal):
 		c.putClientProperty(THEME_KEY, pal['key'])
 
 
-def _colours(c, k, pal, keep):
+def _colors(c, k, pal, keep):
 	if k == 'ruler':
 		_theme_prop(c, 'Background', _ruler, pal, _plain_value, keep=keep)
 	else:
@@ -669,7 +669,7 @@ def _colours(c, k, pal, keep):
 		_theme_prop(c, 'Foreground', _line, pal, _own_foreground, keep=keep)
 	elif k == 'field' and not c.isEditable():
 		# BorderlessField shows uneditableForeground (KeyEditorField: Color.BLACK) while read only; setForeground would
-		# also overwrite editableForeground, so theme the read-only colour and let setEditable re-show it.
+		# also overwrite editableForeground, so theme the read-only color and let setEditable re-show it.
 		if _theme_prop(c, 'UneditableForeground', _foreground, pal, _plain_value, 'getForeground', keep):
 			c.setEditable(False)
 	else:
@@ -681,8 +681,8 @@ def _colours(c, k, pal, keep):
 
 
 def _title(c, pal):
-	"""Themes the title colour of an in-place TitledBorder subclass on c (the border instance stays; Kit remembers its
-	original title colour); a border replaced since is restored and forgotten."""
+	"""Themes the title color of an in-place TitledBorder subclass on c (the border instance stays; Kit remembers its
+	original title color); a border replaced since is restored and forgotten."""
 	kit = _kit()
 	b = c.getBorder()
 	old = c.getClientProperty(TITLED_KEY)
@@ -708,7 +708,7 @@ def _title(c, pal):
 	c.putClientProperty(TITLED_KEY, b)
 
 
-# ---- holds: components whose code sets a colour again on every state change ------------------------
+# ---- holds: components whose code sets a color again on every state change ------------------------
 
 class _Hold(PropertyChangeListener):
 	"""Themes a held component again when its own code sets a background, foreground or border; reads the theme from
@@ -729,7 +729,7 @@ class _Hold(PropertyChangeListener):
 
 
 def _held_class(c):
-	"""True when c's class re-sets its colours on state changes (HOLD); memoised."""
+	"""True when c's class re-sets its colors on state changes (HOLD); memoized."""
 	jc = _kit().JavaClass(c)
 	h = _holds.get(jc)
 	if h is None:
@@ -738,7 +738,7 @@ def _held_class(c):
 
 
 def _hold_fields(c, pal):
-	"""Holds the children an owner in HOLD_FIELDS recolours on every call (the status bar's message label)."""
+	"""Holds the children an owner in HOLD_FIELDS recolors on every call (the status bar's message label)."""
 	jc = _kit().JavaClass(c)
 	names = _owners.get(jc)
 	if names is None:
@@ -747,7 +747,7 @@ def _hold_fields(c, pal):
 		child = _field(c, name)
 		if isinstance(child, JComponent):
 			# themed before it is marked: the mark says the child already carries pal, so a theme switch that marked
-			# first would leave the previous theme's colours on it
+			# first would leave the previous theme's colors on it
 			_apply_one(child, _kind(child), pal)
 			_hold(child, pal)
 
@@ -766,7 +766,7 @@ def _palette(key):
 
 
 def _held(c):
-	"""A held component's own code just set a colour or border: theme it again with the palette it carries."""
+	"""A held component's own code just set a color or border: theme it again with the palette it carries."""
 	key = c.getClientProperty(THEME_KEY)
 	if key is None:
 		return

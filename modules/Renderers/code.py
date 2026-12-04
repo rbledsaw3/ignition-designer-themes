@@ -1,20 +1,20 @@
 # Renderers layer of the Designer theme: the cells of every JTree, JTable, JList and JComboBox (JIDE and Ignition
-# subclasses included) and the listeners that hold the theme on hosts that re-assert native colours. Laf themes what
-# UIResource colours reach; this layer covers what they cannot:
-# - host colours: the selection colours always (one cell highlight for tree painter, list, table and wrappers; a dark
+# subclasses included) and the listeners that hold the theme on hosts that re-assert native colors. Laf themes what
+# UIResource colors reach; this layer covers what they cannot:
+# - host colors: the selection colors always (one cell highlight for tree painter, list, table and wrappers; a dark
 #   theme's bright selection is sunk), background, foreground and grid only where code set them. Plain Colors via
-#   Kit.Set, so Laf's updateUI keeps them. A DefaultTableCellRenderer is never coloured: it inherits these.
+#   Kit.Set, so Laf's updateUI keeps them. A DefaultTableCellRenderer is never colored: it inherits these.
 # - renderer setters: DefaultTreeCellRenderer and PanelBasedTreeCellRenderer (project browser, tag browser, named
-#   queries) snapshot their colours, so their text, background and border colours are set on the instance; Synthetica's
+#   queries) snapshot their colors, so their text, background and border colors are set on the instance; Synthetica's
 #   TreePainter takes the row highlight from the tree's IgnitionTreeSelectionBackground client property.
-# - wrapping delegates, per host, only for the WRAP_* classes, which hard-set colours on every call (Color.BLACK text,
+# - wrapping delegates, per host, only for the WRAP_* classes, which hard-set colors on every call (Color.BLACK text,
 #   white cells) and which no Designer code casts back to their own class. Renderers that are cast back keep their
 #   class and get setters or nothing: TagRenderer (TagBrowserTree.getTagRenderer, TagFrameTree.setProvider), the
 #   PanelBasedTreeCellRenderer of StagingTree, DefaultTreeCellRenderer itself, AlarmListPanel's and JListHpr's list
 #   renderers. A JIDE CheckBoxTree (Export / Import Project Resources) wraps the renderer it was given in its own
 #   check-box renderer on every getCellRenderer, so there the wrapper replaces the actual renderer, never the outer one.
-# - cell editors whose colours code set (non-UIResource): table and combo editor components.
-# - holding: one keyed PropertyChangeListener per host re-themes a renderer, editor or colour code replaces later (it
+# - cell editors whose colors code set (non-UIResource): table and combo editor components.
+# - holding: one keyed PropertyChangeListener per host re-themes a renderer, editor or color code replaces later (it
 #   becomes the original RevertTree restores), and one column-model listener per table re-wraps rebuilt columns.
 # Originals go through Kit.Set/Kit.Reset, renderers included, so RevertTree puts back the identical object. Which
 # objects and props this layer set is indexed in host client properties, so a reloaded module reverts what an earlier
@@ -45,7 +45,7 @@ DARK_SELECTION_MAX = 110.0  # a dark theme's cell highlight above this luma is s
 SEL_CONTRAST = 2.2  # ... and further, to this luminance contrast with the cell, when the cell is bright enough to allow it
 SEL_APART_MIN_CELL = 0.06  # (relative luminance of the cell above which a darker highlight can reach SEL_CONTRAST)
 
-# Exact classes (never subclasses, which a caller could cast) that hard-set colours on every call: wrapped per host.
+# Exact classes (never subclasses, which a caller could cast) that hard-set colors on every call: wrapped per host.
 WRAP_TABLE = frozenset([
 	'com.inductiveautomation.ignition.designer.tags.tree.ValueRenderer',  # the Tag Browser's Value column
 	'com.inductiveautomation.ignition.designer.tags.tree.treetable.ValueRenderer',
@@ -53,7 +53,7 @@ WRAP_TABLE = frozenset([
 	'com.inductiveautomation.ignition.designer.tags.tree.treetable.BadgeRenderer',
 	'com.inductiveautomation.perspective.designer.binding.ExpressionField$ExpressionFieldTableCellRenderer',
 	'com.inductiveautomation.ignition.designer.findreplace.SearchReplaceDialog$ResultsTableModel$Renderer',
-	# Database Query Browser results: white / light grey rows and the edit-state pastels on every call
+	# Database Query Browser results: white / light gray rows and the edit-state pastels on every call
 	'com.inductiveautomation.ignition.designer.querybrowser.ResultTableColumnResolver$ResultTableCellRenderer',
 ])
 WRAP_HEADER = frozenset([
@@ -91,7 +91,7 @@ TREE_SETTERS = (
 	('BorderSelectionColor', 'focus', 'Tree.selectionBorderColor'),
 )
 UI_KEYS = dict([(p, k) for p, _, k in TREE_SETTERS])
-# Renderers that read UIDefaults into a colour map once, in their constructor: map key -> UIManager key.
+# Renderers that read UIDefaults into a color map once, in their constructor: map key -> UIManager key.
 SNAPSHOT_MAPS = {
 	'com.inductiveautomation.ignition.designer.tags.tree.ValueRenderer': (('default', 'Tree.textForeground'),
 		('selected', 'Tree.selectionForeground'), ('background', 'Tree.textBackground'),
@@ -110,8 +110,8 @@ EVENT_PROPS = {'background': 'Background', 'foreground': 'Foreground', 'selectio
 	'selectionForeground': 'SelectionForeground', 'gridColor': 'GridColor'}
 WATCHED = frozenset(['cellRenderer', 'renderer', 'model', 'columnModel', 'editor', 'editable'] + EVENT_PROPS.keys())
 
-# Memo caches only, each bounded by themes, classes, colours or live borders; layer state lives on the components and
-# in Kit. A border that comes out unchanged is never memoised: some renderers build a fresh border on every call.
+# Memo caches only, each bounded by themes, classes, colors or live borders; layer state lives on the components and
+# in Kit. A border that comes out unchanged is never memoized: some renderers build a fresh border on every call.
 _roles = {}
 _kinds = {}
 _checkbox = {}
@@ -125,19 +125,19 @@ def _kit():
 	return lib.Kit
 
 
-# ---- colours -------------------------------------------------------------------------------------
+# ---- colors -------------------------------------------------------------------------------------
 
 def _luma(c):
 	return 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue()
 
 
 def _chroma(c):
-	"""Max minus min channel, 0-255: a hue that reads as colour (a dark theme's bluish grey stays neutral)."""
+	"""Max minus min channel, 0-255: a hue that reads as color (a dark theme's bluish gray stays neutral)."""
 	return max(c.getRed(), c.getGreen(), c.getBlue()) - min(c.getRed(), c.getGreen(), c.getBlue())
 
 
 def _plain(c):
-	"""c as a plain Color (Laf's updateUI replaces UIResource ones), memoised per RGB."""
+	"""c as a plain Color (Laf's updateUI replaces UIResource ones), memoized per RGB."""
 	if c is None or not isinstance(c, UIResource):
 		return c
 	rgb = c.getRGB()
@@ -178,7 +178,7 @@ def _readable(fg, bg, gap=100):
 
 
 def Roles(pal):
-	"""Cell colours for pal (Palette.Build): the same roles Laf maps the native cell colours to, except that a dark
+	"""Cell colors for pal (Palette.Build): the same roles Laf maps the native cell colors to, except that a dark
 	theme's bright selection is sunk toward black until it is dark enough not to glare and, on a cell bright enough to
 	allow it, until it stands apart from the cell by luminance and not by hue alone (hotdog-stand's yellow on red)."""
 	key = pal['key']
@@ -201,7 +201,7 @@ def Roles(pal):
 
 
 def _cell_bg(c, selected, R, base):
-	"""Theme colour for the background a renderer just set, or None to leave it (unset, already themed, or dark)."""
+	"""Theme color for the background a renderer just set, or None to leave it (unset, already themed, or dark)."""
 	if selected:
 		return R['sel']
 	if c is None or c == base or _luma(c) < 150:
@@ -210,7 +210,7 @@ def _cell_bg(c, selected, R, base):
 
 
 def _cell_fg(c, bg, selected, R):
-	"""Theme colour for the foreground a renderer just set: greys become text roles, hues stay readable on bg."""
+	"""Theme color for the foreground a renderer just set: grays become text roles, hues stay readable on bg."""
 	if c is None or c in (R['text'], R['muted'], R['sel_text']):
 		return None
 	if _chroma(c) >= 60:
@@ -222,7 +222,7 @@ def _cell_fg(c, bg, selected, R):
 
 
 def _host_color(c, role, R):
-	"""Theme colour for a host colour code set (Laf cannot reach it): mapped from the native value, like Laf maps."""
+	"""Theme color for a host color code set (Laf cannot reach it): mapped from the native value, like Laf maps."""
 	if c is None:
 		return R[role]
 	if role == 'text':
@@ -238,8 +238,8 @@ def _host_color(c, role, R):
 
 
 def _themed_border(b, R, base):
-	"""b with every light MatteBorder colour (SimpleTreeTable's 8 px Color.WHITE, a grid line) mapped; b itself when
-	nothing changes. A themed MatteBorder is shared per insets and colours, a themed CompoundBorder is kept per original
+	"""b with every light MatteBorder color (SimpleTreeTable's 8 px Color.WHITE, a grid line) mapped; b itself when
+	nothing changes. A themed MatteBorder is shared per insets and colors, a themed CompoundBorder is kept per original
 	(weakly); an unchanged border is not remembered at all."""
 	if isinstance(b, CompoundBorder):
 		o, i = b.getOutsideBorder(), b.getInsideBorder()
@@ -304,9 +304,9 @@ def _unselected_field(prop):
 
 def _put(host, obj, prop, value):
 	"""Kit.Set(obj, prop, value) once (first capture wins), plain sets after that; recorded in host's index. A
-	DefaultTableCellRenderer is coloured for this paint only: its setForeground / setBackground also store the colour as
-	its unselected colour, which it would keep (and a revert would pin) after the wrapper is gone, while the renderer it
-	serves sets its colours again on every call anyway."""
+	DefaultTableCellRenderer is colored for this paint only: its setForeground / setBackground also store the color as
+	its unselected color, which it would keep (and a revert would pin) after the wrapper is gone, while the renderer it
+	serves sets its colors again on every call anyway."""
 	if prop in ('Foreground', 'Background') and isinstance(obj, DefaultTableCellRenderer):
 		field = _unselected_field(prop)
 		kept = field.get(obj)
@@ -386,7 +386,7 @@ def _recolor(w, c, selected):
 		cur = comp.getForeground()
 		fg = _cell_fg(cur, bg or base, selected, R)
 		if fg is None and isinstance(cur, UIResource):
-			fg = _plain(cur)  # Synth paints a UIResource foreground in its style's colour (Synthetica's combo list text)
+			fg = _plain(cur)  # Synth paints a UIResource foreground in its style's color (Synthetica's combo list text)
 		if fg is not None:
 			_put(host, comp, 'Foreground', fg)
 		for k in _kit().Children(comp):
@@ -395,7 +395,7 @@ def _recolor(w, c, selected):
 
 
 class _TableCells(TableCellRenderer):
-	"""Per-host wrapper of a table cell or header renderer that hard-sets light colours."""
+	"""Per-host wrapper of a table cell or header renderer that hard-sets light colors."""
 	designerThemesRend = True
 
 	def __init__(self, inner, roles, host, base='cell'):
@@ -411,7 +411,7 @@ class _TableCells(TableCellRenderer):
 
 
 class _ListCells(ListCellRenderer):
-	"""Per-host wrapper of a list or combo renderer that hard-sets light colours. Index -1 (a combo's own display) is
+	"""Per-host wrapper of a list or combo renderer that hard-sets light colors. Index -1 (a combo's own display) is
 	left to the combo's layers."""
 	designerThemesRend = True
 
@@ -429,7 +429,7 @@ class _ListCells(ListCellRenderer):
 
 
 class _TreeCells(TreeCellRenderer):
-	"""Per-host wrapper of a tree renderer that hard-sets light colours (WRAP_TREE only: other trees are cast back)."""
+	"""Per-host wrapper of a tree renderer that hard-sets light colors (WRAP_TREE only: other trees are cast back)."""
 	designerThemesRend = True
 
 	def __init__(self, inner, roles, host):
@@ -477,7 +477,7 @@ def _skipped(c):
 
 
 def _host_colors(host, kind, R):
-	"""Selection colours always (the cell highlight must match the tree painter's and the wrappers'); the others only
+	"""Selection colors always (the cell highlight must match the tree painter's and the wrappers'); the others only
 	where code set them, mapped from the value before ApplyTree (UIResource ones are Laf's)."""
 	kit = _kit()
 	for prop, role in HOST_PROPS[kind]:
@@ -493,7 +493,7 @@ def _host_colors(host, kind, R):
 
 
 def _setters(host, r, R):
-	"""DefaultTreeCellRenderer-style colour setters on r (its unselected background is the host's own colour)."""
+	"""DefaultTreeCellRenderer-style color setters on r (its unselected background is the host's own color)."""
 	if not (hasattr(r, 'setTextNonSelectionColor') and hasattr(r, 'setBackgroundSelectionColor')):
 		return
 	for prop, role, _ in TREE_SETTERS:
@@ -552,7 +552,7 @@ def _apply_list(lst, R):
 
 
 def _editor_comp(host, comp, R):
-	"""An editor component's colours, where code set them (Laf re-themes UIResource ones when it is added)."""
+	"""An editor component's colors, where code set them (Laf re-themes UIResource ones when it is added)."""
 	if not isinstance(comp, JComponent):
 		return
 	kit = _kit()
@@ -651,7 +651,7 @@ class _Later(Runnable):
 
 
 class _Hold(PropertyChangeListener):
-	"""Re-themes a host when a renderer, model, column model, editor or one of its colours is replaced after ApplyTree;
+	"""Re-themes a host when a renderer, model, column model, editor or one of its colors is replaced after ApplyTree;
 	the replacement becomes the original RevertTree restores. Reads the theme from the host's mark, so a listener left
 	by an earlier module instance keeps working."""
 	designerThemesRend = True
@@ -763,7 +763,7 @@ def _held(host, event):
 
 def _reassert(host, kind, name, new, R):
 	"""What code installed after ApplyTree becomes the original RevertTree restores; then it is themed like ApplyTree
-	would. A UIResource colour is a LAF install (Laf's to theme), except the selection, which is always this layer's."""
+	would. A UIResource color is a LAF install (Laf's to theme), except the selection, which is always this layer's."""
 	if name in ('cellRenderer', 'renderer'):
 		prop = kind == 'combo' and 'Renderer' or 'CellRenderer'
 		_forget(host, host, prop)
@@ -807,7 +807,7 @@ def _apply_one(c, R):
 
 
 def _reread(entries):
-	"""After the revert pass and Laf.Revert: a PanelBasedTreeCellRenderer, or a renderer with a SNAPSHOT_MAPS colour map,
+	"""After the revert pass and Laf.Revert: a PanelBasedTreeCellRenderer, or a renderer with a SNAPSHOT_MAPS color map,
 	built while a theme was active snapshotted themed UIDefaults, so a UIResource original is read again from UIManager;
 	a no-op for one built before, and skipped while Laf is still applied (a piece reverted under an active theme keeps
 	its exact original)."""
@@ -828,7 +828,7 @@ def _reread(entries):
 
 
 def _snapshot_map(obj, prop, reread):
-	"""Queue the colour map of the renderer obj holds again (after its wrapper came off) for _reread."""
+	"""Queue the color map of the renderer obj holds again (after its wrapper came off) for _reread."""
 	r = getattr(obj, _getter(obj, prop))()
 	if r is not None and not _wrapper(r) and _name(r) in SNAPSHOT_MAPS:
 		reread.append((r, None))
@@ -856,7 +856,7 @@ def _revert_one(c):
 		entries = []
 		if index is not None:
 			entries = [(e.getKey(), list(e.getValue())) for e in list(index.entrySet()) if e.getKey() is not None]
-		for obj, props in entries:  # renderers first, so no wrapper paints after its colours are back
+		for obj, props in entries:  # renderers first, so no wrapper paints after its colors are back
 			for prop in props:
 				if prop in RENDERER_PROPS:
 					kit.Guard('rend reset %s' % prop, _restore_renderer, obj, prop, c)
@@ -914,7 +914,7 @@ def ApplyTree(root, pal):
 
 
 def RevertTree(root):
-	"""Put back every renderer object, colour and client property this layer changed under root; detach its listeners."""
+	"""Put back every renderer object, color and client property this layer changed under root; detach its listeners."""
 	if root is None:
 		return
 	_kit().OnEdt(lambda: _kit().Guard('Renderers.RevertTree', _revert_tree_root, root))

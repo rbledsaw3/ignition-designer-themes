@@ -1,4 +1,4 @@
-# Icons layer of the Designer theme: Ignition's own icons take the palette's colours, and Revert gives every component
+# Icons layer of the Designer theme: Ignition's own icons take the palette's colors, and Revert gives every component
 # its identical icon object back with its native pixels.
 #
 # Ignition's own glyphs are slate 0x354A59 (nav PNGs), IconDefault 0x5C7080 / IconNeutral 0x829DB3 (vector icons) and
@@ -8,31 +8,31 @@
 # - IconUtil and ClientIconUtil keep one ImageIcon per resource path in a static map (getRootIcon, the incors getIcon)
 #   and draw new copies from it (scaleIcon: NavTreeIcon.createIcon draws 16 px nodes from 32 px nav sources, ScriptTab
 #   its tab icon). A cached icon is shared by every caller and is the source of every later copy, so it is never
-#   recoloured: a copy drawn from it while themed would keep the theme's pixels after Revert with nothing to restore.
+#   recolored: a copy drawn from it while themed would keep the theme's pixels after Revert with nothing to restore.
 # - A component that shows a plain ImageIcon or VectorIcon through a public setter (JLabel, AbstractButton incl. menu
 #   items and JIDE buttons, JTabbedPane tabs, JInternalFrame / DockableFrame / CollapsiblePane title icons) is given a
-#   recoloured twin; Revert sets the original back where the component still shows the twin. Setting the icon also
+#   recolored twin; Revert sets the original back where the component still shows the twin. Setting the icon also
 #   drops the disabled icon Synthetica derived from the old one, so a disabled item derives it again from the new one.
 # - Icons that carry their own variants (InteractiveIcon: NavTreeIcon, InteractiveVectorIcon, InteractiveSvgIcon) and
-#   SVG icons are recoloured in place with their variants (ImageIcon.setImage, VectorIcon.setColor, the batik painters'
-#   setPaint, the way SvgDocumentUtilities colours them); Revert puts the identical Image, Color and Paint objects
+#   SVG icons are recolored in place with their variants (ImageIcon.setImage, VectorIcon.setColor, the batik painters'
+#   setPaint, the way SvgDocumentUtilities colors them); Revert puts the identical Image, Color and Paint objects
 #   back, and the components showing them derive their disabled icons again.
 # - A loaded project-browser node (AbstractNavTreeNode, read without triggering a lazy load, so no gateway call) has
-#   its NavTreeIcon or vector icon recoloured in place and a plain ImageIcon in its icon field replaced by a twin;
+#   its NavTreeIcon or vector icon recolored in place and a plain ImageIcon in its icon field replaced by a twin;
 #   NavTreePanel's renderer derives the selected, focused, inherited and badged variants from it on every paint. One
 #   model and expansion listener per nav tree themes the nodes that load while a theme is active.
 # - A workspace tab opened while themed: theming the tab's content also themes its icon in the parent JTabbedPane.
 #
-# Colour rule, one function for every kind: a colour whose saturation is under NEUTRAL_SAT (slate, grey, black) is ink
+# Color rule, one function for every kind: a color whose saturation is under NEUTRAL_SAT (slate, gray, black) is ink
 # and becomes fg or fg_muted by its brightness; near-white becomes selection_fg (the "-selected" variants are white on
-# the selection colour); the orange accent becomes the palette accent in PNG and SVG icons; any other hue (IconNegative
+# the selection color); the orange accent becomes the palette accent in PNG and SVG icons; any other hue (IconNegative
 # red, IconPositive green, Primary blue, IndicatorWarning yellow, the navy product logo) is semantic and untouched. A
 # VectorIcon's orange is IconWarning, a state, so it is kept; IconBadge is kept. An image is themed only when it is
-# icon-sized and mostly ink or accent (coloured clip-art, logos and thumbnails are left alone); icons from the look
+# icon-sized and mostly ink or accent (colored clip-art, logos and thumbnails are left alone); icons from the look
 # and feel (UIResource) belong to the look and feel. Design canvases are never entered (Kit.Walk skips them), and
 # renderer parts are left to their renderers.
 #
-# Cost: pixel work once per distinct image per theme (memoised per distinct ARGB value), nothing per paint. State lives
+# Cost: pixel work once per distinct image per theme (memoized per distinct ARGB value), nothing per paint. State lives
 # in Kit.State() under icon.*, keyed by identity in WeakHashMaps (none of these classes overrides equals), so a
 # reload of these modules still reverts exactly and a dropped component or icon costs nothing.
 # RevertTree of one subtree while the theme stays active also restores the in-place icons it shares with components
@@ -51,8 +51,8 @@ from javax.swing.plaf import UIResource
 
 LAYER = 'icon'
 K_THEME = 'icon.theme'  # the applied theme key, absent when reverted
-K_IMG = 'icon.imgOrig'  # WeakHashMap ImageIcon recoloured in place -> its original Image
-K_VEC = 'icon.vecOrig'  # WeakHashMap VectorIcon recoloured in place -> its original Color
+K_IMG = 'icon.imgOrig'  # WeakHashMap ImageIcon recolored in place -> its original Image
+K_VEC = 'icon.vecOrig'  # WeakHashMap VectorIcon recolored in place -> its original Color
 K_SVG = 'icon.svgOrig'  # WeakHashMap batik ShapePainter -> its original Paint
 K_TWIN = 'icon.twin'  # WeakHashMap twin -> the icon it stands in for
 K_HOLD = 'icon.hold'  # WeakHashMap component -> map slot -> [original, twin] (a tab's slot is its weakly held content)
@@ -61,7 +61,7 @@ K_SKIP = 'icon.skip'  # WeakHashMap icon -> True: judged not one of Ignition's o
 K_TREES = 'icon.trees'  # WeakHashMap JTree -> [weak TreeModel, _TreeHook]; nothing in a value reaches its tree
 REGISTRIES = (K_IMG, K_VEC, K_SVG, K_TWIN, K_HOLD, K_NODE, K_SKIP, K_TREES)
 
-# Colour families, thresholds from Ignition's own icon colours: slate 0x354A59 s=.40 b=.35, IconDefault 0x5C7080
+# Color families, thresholds from Ignition's own icon colors: slate 0x354A59 s=.40 b=.35, IconDefault 0x5C7080
 # s=.28 b=.50, IconNeutral 0x829DB3 s=.27 b=.70, 0x445C6D s=.38, DisabledForeground 0xABB5BE s=.10 b=.75, Base100
 # 0xFAFAFB; the orange 0xF37C18 h=27 s=.90, 0xF7901E h=31, IconWarning 0xDC8E40 h=30 s=.71; kept: Primary 0x47A9E6
 # s=.69, IconPositive s=.76, IconNegative s=.66, IndicatorWarning 0xF8E71C h=55, the incors blues s>=.5, the product
@@ -74,7 +74,7 @@ ACCENT_HUE = (0.03, 0.14)  # 11..50 degrees
 ACCENT_SAT = 0.50
 ROLE = {'ink': 'fg', 'mid': 'fg_muted', 'light': 'selection_fg', 'accent': 'accent'}
 VECTOR_ROLE = {'ink': 'fg', 'mid': 'fg_muted', 'light': 'selection_fg'}
-# IgnitionLookAndFeel$Colors a caller passes on purpose: exact RGB -> role; None keeps the colour.
+# IgnitionLookAndFeel$Colors a caller passes on purpose: exact RGB -> role; None keeps the color.
 VECTOR_EXACT = {0x5C7080: 'fg', 0x829DB3: 'fg_muted', 0xABB5BE: 'fg_disabled', 0xFAFAFB: 'selection_fg',
 	0x435C6D: None, 0xDC8E40: None, 0xDE4B4B: None, 0x27A380: None, 0x47A9E6: None, 0x2E93D1: None}
 # An image is themed when it is at most MAX_ICON px, at most OTHER_MAX of its opaque pixels are another hue, and it
@@ -106,7 +106,7 @@ _fields = {}
 _family_memo = {}
 _pixel_memo = {}  # theme key -> {ARGB: ARGB}, the current theme only
 _judge_memo = WeakHashMap()  # Image -> Boolean themable
-_image_memo = WeakHashMap()  # original Image -> [theme key, recoloured Image]
+_image_memo = WeakHashMap()  # original Image -> [theme key, recolored Image]
 
 
 def _kit():
@@ -178,7 +178,7 @@ def _cls():
 
 
 def _field(cls, name):
-	"""A declared field made accessible, memoised; None when cls is None or has no such field."""
+	"""A declared field made accessible, memoized; None when cls is None or has no such field."""
 	key = (cls, name)
 	if key not in _fields:
 		f = None
@@ -202,7 +202,7 @@ def _same(a, b):
 	return a is not None and b is not None and a.equals(b)
 
 
-# ---------------------------------------------------------------- colour mapping
+# ---------------------------------------------------------------- color mapping
 
 def _family(rgb):
 	"""'ink', 'mid', 'light', 'accent' or 'other' for one opaque RGB (see the thresholds above)."""
@@ -292,7 +292,7 @@ def _pixels(img):
 
 
 def _image_themable(img):
-	"""True when img is one of Ignition's own glyphs (icon-sized, mostly ink or accent); memoised per Image."""
+	"""True when img is one of Ignition's own glyphs (icon-sized, mostly ink or accent); memoized per Image."""
 	hit = _judge_memo.get(img)
 	if hit is None:
 		px = _pixels(img)
@@ -303,7 +303,7 @@ def _image_themable(img):
 
 
 def _themed_image(img, P):
-	"""img recoloured for palette P: a new ARGB image, memoised per original Image for the current theme."""
+	"""img recolored for palette P: a new ARGB image, memoized per original Image for the current theme."""
 	hit = _image_memo.get(img)
 	if hit is not None and hit[0] == P['key']:
 		return hit[1]
@@ -361,7 +361,7 @@ def _theme_vector(icon, P, st):
 	registered = vecs.containsKey(icon)
 	orig = registered and vecs.get(icon) or _vector_color(icon)
 	role = orig is not None and _vector_role(orig.getRGB() & 0xFFFFFF) or None
-	if role is None:  # no colour paints with the holder's foreground, themed already; a state colour stays
+	if role is None:  # no color paints with the holder's foreground, themed already; a state color stays
 		st.get(K_SKIP).put(icon, True)
 		return
 	if not registered:
@@ -420,7 +420,7 @@ def _theme_svg(icon, P, st):
 
 
 def _in_place(icon):
-	"""True for icons recoloured in place: they carry their own variants, or they are SVG."""
+	"""True for icons recolored in place: they carry their own variants, or they are SVG."""
 	return _is('InteractiveIcon', icon) or _is('AbstractSvgIcon', icon)
 
 
@@ -467,7 +467,7 @@ def _revert_icon(icon, st, depth=0):
 # ---------------------------------------------------------------- twins: plain ImageIcons and VectorIcons
 
 def _make_twin(icon, P, st):
-	"""A recoloured stand-in for a plain ImageIcon or VectorIcon, or None when icon is not one of Ignition's glyphs."""
+	"""A recolored stand-in for a plain ImageIcon or VectorIcon, or None when icon is not one of Ignition's glyphs."""
 	if st.get(K_SKIP).containsKey(icon):
 		return None
 	twin = None
@@ -491,7 +491,7 @@ def _make_twin(icon, P, st):
 
 
 def _retwin(twin, icon, P, st):
-	"""Recolour an existing twin for another palette, from the icon it stands in for."""
+	"""Recolor an existing twin for another palette, from the icon it stands in for."""
 	if isinstance(twin, ImageIcon):
 		twin.setImage(_themed_image(_native_image(icon, st), P))
 	else:
@@ -586,8 +586,8 @@ def _refresh_disabled(c):
 
 
 def _theme_slots(c, P, st, only=None, slots=None):
-	"""Twins into c's icon setters (only the tab of component `only` when given); in-place kinds recoloured where they
-	are. True when an icon c shows was recoloured in place."""
+	"""Twins into c's icon setters (only the tab of component `only` when given); in-place kinds recolored where they
+	are. True when an icon c shows was recolored in place."""
 	hold = st.get(K_HOLD)
 	twins = st.get(K_TWIN)
 	rec = hold.get(c)
@@ -689,8 +689,8 @@ def _plain(icon):
 
 
 def _theme_node(node, P, st):
-	"""A node's own icon field: a plain ImageIcon gets a twin, any other kind is recoloured in place; an icon a node
-	class answers from elsewhere is recoloured in place unless it is a plain ImageIcon (it may be a shared one)."""
+	"""A node's own icon field: a plain ImageIcon gets a twin, any other kind is recolored in place; an icon a node
+	class answers from elsewhere is recolored in place unless it is a plain ImageIcon (it may be a shared one)."""
 	f = _field(_cls()['NavNode'], 'icon')
 	icon = node.getIcon()
 	field = f is not None and f.get(node) or None
@@ -907,7 +907,7 @@ def _revert_tree(root):
 # ---------------------------------------------------------------- public API
 
 def Apply(pal):
-	"""Record the active palette; after a theme switch, recolour every icon already themed for it."""
+	"""Record the active palette; after a theme switch, recolor every icon already themed for it."""
 	if pal is not None:
 		_entry('Apply', _apply, pal)
 

@@ -1,7 +1,7 @@
 # Theming: the Designer theming entry point.
 #
 # Owns the public API, three buttons appended to the Designer's main toolbar (theme menu, repaint, default theme), the
-# environment (menu bar colour and a status-bar field), the one AWT listener that themes UI created while a theme is
+# environment (menu bar color and a status-bar field), the one AWT listener that themes UI created while a theme is
 # active, and the order the paint layers run in: each layer's global Apply (Laf's, and any other layer that defines
 # one) and then Laf, Components, Renderers, Editors, Canvas, Icons .ApplyTree per window; the reverse to revert, the
 # globals after the windows and Laf.Revert last.
@@ -10,10 +10,10 @@
 #   designerthemes.lib.Theming.Install()          # toolbar buttons, listener, env bar and field; safe to repeat
 #   designerthemes.lib.Theming.Apply('dracula')   # same as picking it from the toolbar's theme menu
 #   designerthemes.lib.Theming.Repaint()          # theme every window again, for one that came up half themed
-#   designerthemes.lib.Theming.Revert()           # the default look; the env bar keeps its colour
+#   designerthemes.lib.Theming.Revert()           # the default look; the env bar keeps its color
 #
-# Environment: Install(name) colours the menu bar with ENV_COLORS[name] for the first Designer open on that environment
-# on this machine, and with that colour's hue turned a step for each further Designer. ENV_COLORS is lib.Environments.COLORS,
+# Environment: Install(name) colors the menu bar with ENV_COLORS[name] for the first Designer open on that environment
+# on this machine, and with that color's hue turned a step for each further Designer. ENV_COLORS is lib.Environments.COLORS,
 # which build.py fills in. The count is one lock file per slot in the temp folder, held for the life of the Designer's
 # JVM, so a closed Designer frees its slot and a crashed one cannot keep it.
 #
@@ -50,8 +50,8 @@ DETACHED = 'shell.detached'
 DESIGNER_CLASSNAME = 'IgnitionDesigner'
 HEAVY_POPUP = 'javax.swing.Popup$HeavyWeightWindow'
 LAYERS = ('Laf', 'Components', 'Renderers', 'Editors', 'Canvas', 'Icons')
-ENV_COLORS = lib.Environments.COLORS  # environment name -> menu bar colour, filled in by build.py
-# Hue turned per further Designer on the same environment (a fraction of the colour wheel).
+ENV_COLORS = lib.Environments.COLORS  # environment name -> menu bar color, filled in by build.py
+# Hue turned per further Designer on the same environment (a fraction of the color wheel).
 ENV_HUE_STEP = 0.06
 ENV_SLOTS = 10
 # The Designer's main toolbar (IgnitionDesigner registers it with its DockableBarManager under this key) and the
@@ -76,7 +76,7 @@ _warned = set()
 
 # ---- public API ---------------------------------------------------------------------------------------------------
 def Install(env=None):
-	"""The toolbar buttons, exactly one shell listener, the environment's menu bar colour and status-bar field. env is
+	"""The toolbar buttons, exactly one shell listener, the environment's menu bar color and status-bar field. env is
 	an ENV_COLORS key in any case (None: no environment). Repeat- and reload-safe."""
 	_edt('Install', _install, env)
 
@@ -92,7 +92,7 @@ def Environment():
 
 
 def ColorMyMenu():
-	"""Menu bar in this Designer's environment colour, with black or white menu text, whichever reads better on it."""
+	"""Menu bar in this Designer's environment color, with black or white menu text, whichever reads better on it."""
 	_edt('ColorMyMenu', _color_menu)
 
 
@@ -443,7 +443,7 @@ class _Tool(AbstractAction):
 
 
 def _off_edt(what, fn, *args):
-	"""fn(*args) on a background thread, one action at a time: a theme's image loading and recolouring then runs off
+	"""fn(*args) on a background thread, one action at a time: a theme's image loading and recoloring then runs off
 	the EDT and only the swap blocks the UI (a click runs on the EDT, where Apply would do all of it); a second click
 	waits for the first instead of interleaving with it."""
 	state = _kit().State()
@@ -500,7 +500,7 @@ class _Pick(ActionListener):
 		_off_edt('theme pick %s' % (self.key or 'native'), Apply, self.key)
 
 
-# ---- environment: slot, colour, menu bar, status-bar field ----------------------------------------------------------
+# ---- environment: slot, color, menu bar, status-bar field ----------------------------------------------------------
 def _set_env(env):
 	e = isinstance(env, basestring) and env.strip().upper() or ''
 	if e not in ENV_COLORS:
@@ -558,8 +558,8 @@ def _release(held):
 
 
 def _env_look():
-	"""(name, Color) of this Designer's environment: its name and base colour for the first Designer on it, else the
-	base colour with its hue turned ENV_HUE_STEP per further Designer and the name with that Designer's number.
+	"""(name, Color) of this Designer's environment: its name and base color for the first Designer on it, else the
+	base color with its hue turned ENV_HUE_STEP per further Designer and the name with that Designer's number.
 	None without an environment."""
 	env = _kit().State().get(ENV)
 	if env not in ENV_COLORS:
@@ -573,15 +573,15 @@ def _env_look():
 
 
 def _bar_text(bar):
-	"""Black or white, whichever reads better on the bar colour."""
+	"""Black or white, whichever reads better on the bar color."""
 	contrast = _palette().Contrast
 	return contrast(Color.BLACK, bar) >= contrast(Color.WHITE, bar) and Color.BLACK or Color.WHITE
 
 
 class _EnvBar(AbstractBorder):
-	"""The menu bar's border while it shows an environment: fills the whole bar with the colour, then paints the border
+	"""The menu bar's border while it shows an environment: fills the whole bar with the color, then paints the border
 	it wraps. A border paints after the look and feel's background and before the menus, so the menus' text lands on the
-	colour. A background colour cannot do this: Synthetica multiplies it into its menu-bar image, which is dark under a
+	color. A background color cannot do this: Synthetica multiplies it into its menu-bar image, which is dark under a
 	dark theme. Not a UIResource, so a look-and-feel refresh keeps it."""
 	envBar = True
 
@@ -605,9 +605,9 @@ class _EnvBar(AbstractBorder):
 
 
 def _color_menu():
-	"""Menu bar in the environment colour (an _EnvBar border, set through Kit.Set), the same under every theme, and
+	"""Menu bar in the environment color (an _EnvBar border, set through Kit.Set), the same under every theme, and
 	its top-level menus' text black or white, whichever reads better on it (Revert of the theme leaves the bar
-	coloured). Natively black text is the look and feel's own."""
+	colored). Natively black text is the look and feel's own."""
 	kit = _kit()
 	designer = _designer()
 	mb = designer is not None and designer.getJMenuBar() or None
@@ -655,7 +655,7 @@ def _install_field(designer, state):
 # ---- the listener -------------------------------------------------------------------------------------------------
 class _Listener(AWTEventListener):
 	"""Themes UI created while a theme is active: a new window as soon as it becomes displayable (pack or show creates
-	its peer, before its first paint, so it never shows its native colours first), WINDOW_OPENED -> a window that was
+	its peer, before its first paint, so it never shows its native colors first), WINDOW_OPENED -> a window that was
 	not caught that way, COMPONENT_ADDED -> the added subtree. Events are coalesced per EDT tick (an identity set and one
 	invokeLater); a root whose ancestor is also queued is dropped, as is anything under a CellRendererPane or a design
 	canvas, so the work is the new subtrees and nothing more. COMPONENT_REMOVED and WINDOW_CLOSED only record what left

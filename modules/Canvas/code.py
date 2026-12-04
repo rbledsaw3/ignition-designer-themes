@@ -1,9 +1,9 @@
 # Canvas layer: the Designer's design surfaces, which a theme reaches only through what they paint.
 #
-# Perspective workspace. The view canvas is a JxBrowser page, so Swing colours never reach it: one
+# Perspective workspace. The view canvas is a JxBrowser page, so Swing colors never reach it: one
 # <style id="designerThemes-canvas"> goes into each Designer browser's main frame and is put back after every page load. Only
 # the workspace backdrop and the rulers change; the view root (.designer-workspace) and everything inside the view keep
-# their true colours. Browser.mainFrame() is a blocking round trip to the Chromium process, so it never runs on the EDT:
+# their true colors. Browser.mainFrame() is a blocking round trip to the Chromium process, so it never runs on the EDT:
 # the first injection and the removal run on one background thread, in the order they were asked for, and a page load
 # re-injects into the frame its load event names (Frame.executeJavaScript with a callback does not block).
 # Roles: backdrop = input (the deepest surface, so the view root stands out most); ruler = surface with border edges and
@@ -12,18 +12,18 @@
 # marks are an inline SVG stroke (#486797) that no stylesheet rule sets, so they stay native.
 #
 # SFC chart editor and alarm notification pipeline editor. Both draw on a DesignPanel whose designable is an
-# SfcDesignableContainer or a BlockDesignableContainer, and their painters use fixed colours that no property reaches:
+# SfcDesignableContainer or a BlockDesignableContainer, and their painters use fixed colors that no property reaches:
 # steps, transitions, links and notes in Color.BLACK/WHITE/GRAY, the chart's white ground and its grid, the area
 # outside the canvas (IgnitionLookAndFeel$Colors.WorkspaceBackground through an overridden getBackground), the rulers'
 # black numbers, resize handles, error marks and guides. So the panel's view (DesignPanel$LayerParent: canvas, outside
 # area and interaction layer), its two rulers and its corner each get a zero-inset border that paints the component
-# again into an image, maps that image through a colour matrix and draws it in place; the component's children are then
+# again into an image, maps that image through a color matrix and draws it in place; the component's children are then
 # left unpainted, the image already holds them. The image is first lightened by a tone curve (mid-tones only), then
 # mapped by a matrix that mirrors luminance and keeps hue (an inversion followed by a 180 degree hue rotation): white
 # becomes the palette's ground, black a light ink, and a running step, an error mark, a selected block or a pipeline
 # block keep their hue, only their lightness flips; the curve keeps dark text on a mid-tone fill (START) readable once
 # it is light text on a dark fill. Rulers and the corner are painted
-# over white without their own background first, so whatever colour another layer or the canvas's focus listener gave
+# over white without their own background first, so whatever color another layer or the canvas's focus listener gave
 # them, they map the same way. Swing labels inside the content (pipeline block titles and pins, SFC popups) are held at
 # plain black while themed, also the ones added later, so a label built under a theme does not map back to dark.
 # Vision windows and every other DesignPanel are left alone. Light palettes leave all of it native.
@@ -62,7 +62,7 @@ STATE_KEY = 'cnv.browsers'
 WORKER_KEY = 'cnv.worker'
 STYLE_ID = 'designerThemes-canvas'
 
-# Every selector is one of app-2.1.28.jar mounted/css/PerspectiveDesigner*.css; only colours change, !important so a
+# Every selector is one of app-2.1.28.jar mounted/css/PerspectiveDesigner*.css; only colors change, !important so a
 # stylesheet the page adds later cannot win.
 CSS_TEMPLATE = (
 	'.view-editor .view-editor-backdrop{background-color:%(backdrop)s !important}'
@@ -114,12 +114,12 @@ HUE_180 = ((-0.574, 1.430, 0.144), (0.426, 0.430, 0.144), (0.426, 1.430, -0.856)
 LUMA_W = (0.2126, 0.7152, 0.0722)
 # Each channel is lightened to 255 * (v / 255) ** (1 / TONE_GAMMA) before the mirror. A plain mirror puts a mid-tone
 # fill (the orange START block, black text natively 7:1) at about 3:1 under the light ink; this keeps it near 4.5:1
-# while the faint chart grid stays visible and black, white and pure colours are unchanged.
+# while the faint chart grid stays visible and black, white and pure colors are unchanged.
 TONE_GAMMA = 1.5
-# The content ground keeps the palette's hue but at most this far (per channel) from its own grey, so a strongly
-# coloured theme (a red or deep blue input colour) does not tint the elements' state colours out of recognition.
+# The content ground keeps the palette's hue but at most this far (per channel) from its own gray, so a strongly
+# colored theme (a red or deep blue input color) does not tint the elements' state colors out of recognition.
 GROUND_CHROMA = 40.0
-# Content ink: a neutral light grey at the palette's text luma, kept between these so labels stay crisp on the ground.
+# Content ink: a neutral light gray at the palette's text luma, kept between these so labels stay crisp on the ground.
 INK_LUMA = (200.0, 235.0)
 
 
@@ -196,7 +196,7 @@ def _surfaces(root):
 # ---- Perspective workspace -------------------------------------------------------------------------------------------
 
 def Css(pal):
-	"""The style sheet injected for a palette: backdrop and ruler colours only."""
+	"""The style sheet injected for a palette: backdrop and ruler colors only."""
 	luma = lib.Palette.Luma
 	ruler = pal['surface']
 	text = pal['fg_muted']
@@ -399,9 +399,9 @@ def _revert_browsers(views):
 
 def _coefficients(ground, ink):
 	"""(rows, offsets) of the mirror: z[i] = offsets[i] + sum(rows[i][j] * x[j]). The luminance mirror runs between the
-	grey of the ground and the grey of the ink; the ground's and the ink's own tints are then added in proportion to
-	how light (ground) or dark (ink) the source colour is, so white lands exactly on ground, black on ink, and a
-	saturated colour keeps its hue on a tinted ground."""
+	gray of the ground and the gray of the ink; the ground's and the ink's own tints are then added in proportion to
+	how light (ground) or dark (ink) the source color is, so white lands exactly on ground, black on ink, and a
+	saturated color keeps its hue on a tinted ground."""
 	luma = lib.Palette.Luma
 	g = (ground.getRed(), ground.getGreen(), ground.getBlue())
 	k = (ink.getRed(), ink.getGreen(), ink.getBlue())
@@ -414,7 +414,7 @@ def _coefficients(ground, ink):
 
 
 def _matrix(ground, ink):
-	"""4x5 colour matrix (raw 0-255 offsets, Batik's ColorMatrixRed) of the mirror; alpha is kept. Results are clamped
+	"""4x5 color matrix (raw 0-255 offsets, Batik's ColorMatrixRed) of the mirror; alpha is kept. Results are clamped
 	to 0-255."""
 	rows, k = _coefficients(ground, ink)
 	m = Array.newInstance(Float.TYPE, 4, 5)
@@ -431,7 +431,7 @@ def _tone(v):
 
 
 def _tone_op():
-	"""LookupOp applying _tone to the colour channels of an image (one table: alpha passes through)."""
+	"""LookupOp applying _tone to the color channels of an image (one table: alpha passes through)."""
 	table = [_tone(v) for v in range(256)]
 	return LookupOp(ByteLookupTable(0, jarray.array([v - 256 if v > 127 else v for v in table], 'b')), None)
 
@@ -446,19 +446,19 @@ def _ink(pal):
 
 
 def _muted(c):
-	"""c moved toward its own grey until no channel is more than GROUND_CHROMA from it."""
-	grey = lib.Palette.Luma(c)
+	"""c moved toward its own gray until no channel is more than GROUND_CHROMA from it."""
+	gray = lib.Palette.Luma(c)
 	rgb = (c.getRed(), c.getGreen(), c.getBlue())
-	spread = max([abs(v - grey) for v in rgb])
+	spread = max([abs(v - gray) for v in rgb])
 	if spread <= GROUND_CHROMA:
 		return c
 	t = GROUND_CHROMA / spread
-	return Color(*[int(round(grey + (v - grey) * t)) for v in rgb])
+	return Color(*[int(round(gray + (v - gray) * t)) for v in rgb])
 
 
 def Grounds(pal):
 	"""{'content': (ground, ink), 'ruler': (ground, ink)} for a dark palette: content ground = input (the canvas is the
-	deepest surface) with its tint held to GROUND_CHROMA, ink a neutral light grey; rulers and the corner as the
+	deepest surface) with its tint held to GROUND_CHROMA, ink a neutral light gray; rulers and the corner as the
 	Perspective rulers (surface, fg_muted or fg when that sits within 80 luma of the ruler)."""
 	luma = lib.Palette.Luma
 	ruler = pal['surface']
@@ -470,7 +470,7 @@ def Grounds(pal):
 
 def MapColor(c, ground, ink):
 	"""What the filter for (ground, ink) makes of Color c: the tone curve, then the mirror, in plain Python for a
-	caller that needs the resulting colour."""
+	caller that needs the resulting color."""
 	x = [_tone(v) for v in (c.getRed(), c.getGreen(), c.getBlue())]
 	rows, k = _coefficients(ground, ink)
 	out = [int(round(max(0.0, min(255.0, k[i] + sum([rows[i][j] * x[j] for j in range(3)]))))) for i in range(3)]
@@ -478,7 +478,7 @@ def MapColor(c, ground, ink):
 
 
 class _Filter(AbstractBorder):
-	"""Zero-inset border (it wraps the component's own border) that repaints its component through a colour matrix:
+	"""Zero-inset border (it wraps the component's own border) that repaints its component through a color matrix:
 	after paintComponent it paints the component again, children included, into an image, maps it and draws it in
 	place, then clips the Graphics empty so paintChildren adds nothing. native: repaint over white without the
 	component's own background (rulers and the corner, whose background another layer or a focus listener may set)."""
@@ -637,7 +637,7 @@ def _content(view):
 
 
 def _pin(c, key):
-	"""Hold c's look-and-feel colours at the native ones (plain colours are the content's own and stay)."""
+	"""Hold c's look-and-feel colors at the native ones (plain colors are the content's own and stay)."""
 	kit = _kit()
 	if not isinstance(c, JComponent):
 		return

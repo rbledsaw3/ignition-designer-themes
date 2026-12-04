@@ -1,15 +1,15 @@
 # LAF-level theming of the 8.1.28 Designer (IgnitionLookAndFeel = Synthetica 3.4.2 + JIDE 3.7.14).
-# Apply(pal) recolours, in place, the three stores the look-and-feel paints from: the parsed synth.xml style tables
-# (sun.swing.plaf.synth.DefaultSynthStyle colour arrays and data maps), every colour-valued UIDefaults entry, and the
+# Apply(pal) recolors, in place, the three stores the look-and-feel paints from: the parsed synth.xml style tables
+# (sun.swing.plaf.synth.DefaultSynthStyle color arrays and data maps), every color-valued UIDefaults entry, and the
 # PNGs in both ImagePainter caches (Synthetica's and JIDE's copy). It then clears Synthetica's painted-image cache and
-# re-resolves every displayable window so installDefaults copies the new colours onto components. Revert() puts the
+# re-resolves every displayable window so installDefaults copies the new colors onto components. Revert() puts the
 # identical original objects back, so a repaint is pixel-identical to native. All state lives in Kit.State() under
 # laf.* keys, so a reload of these modules can still revert.
 #
 # Order with the other layers: Apply first, Revert LAST; ApplyTree/RevertTree per window and per detached piece.
 # Every Swing mutation runs on the EDT (invokeAndWait off it); no exception escapes a public entry point.
 #
-# What the three stores cannot reach, by design of Synth: a component whose colour is its own (not a UIResource) keeps
+# What the three stores cannot reach, by design of Synth: a component whose color is its own (not a UIResource) keeps
 # it through every refresh (SynthStyle.getColor prefers c.getBackground() unless it is a UIResource). RSyntaxTextArea
 # and its Gutter (RTextAreaBase.init sets a plain Color.WHITE; the Gutter copies it), JIDE/Vision canvases and anything
 # a layer set through Kit.Set are therefore the Components/Editors/Canvas layers' work, not Laf's. Also: the first
@@ -36,12 +36,12 @@ K_BACK = 'laf.colorBack'  # IdentityHashMap: our Color/Icon -> the original it r
 K_UI = 'laf.uiOrig'  # HashMap: UIDefaults key -> original value or MISSING
 K_IMG_ORIG = 'laf.imgOrig'  # HashMap: '<cache>|<path>' -> original Image or MISSING
 K_IMG_NEW = 'laf.imgNew'  # HashMap: '<cache>|<path>' -> the Image we put there
-K_IMAGES = 'laf.images.'  # + theme key: HashMap path -> recoloured Image (so a re-Apply skips the pixel loop)
-K_ICONS = 'laf.icons.'  # + theme key: IdentityHashMap original Icon -> recoloured Icon
+K_IMAGES = 'laf.images.'  # + theme key: HashMap path -> recolored Image (so a re-Apply skips the pixel loop)
+K_ICONS = 'laf.icons.'  # + theme key: IdentityHashMap original Icon -> recolored Icon
 K_RECENT = 'laf.recent'  # ArrayList of theme keys whose image/icon caches are kept, most recent first
 CACHE_KEEP = 2  # the active theme and the one before it: a switch back is a cache hit; older ~3 MB caches are dropped
 
-# Light-theme colour -> palette role, by slot kind (synth.xml uses 15 colours).
+# Light-theme color -> palette role, by slot kind (synth.xml uses 15 colors).
 BG_ROLES = {'FFFFFF': 'input', 'FAFAFB': 'surface', 'EDF0F4': 'raised', 'DADDE0': 'menu', 'C0C5CA': 'border',
 	'CCCCCC': 'border', 'D5EEFF': 'selection_bg', '47A9E6': 'selection_bg', '57AAF1': 'selection_bg'}
 FG_ROLES = {'2E2E2E': 'fg', '222222': 'fg', '404245': 'fg', '70757A': 'fg', '9A9FA4': 'fg_muted', 'ABB5BE': 'fg_muted',
@@ -54,12 +54,12 @@ ICON_KEY_SKIP = ('OptionPane', 'RootPane', 'InternalFrame', 'FileView', 'FileCho
 # edges still read. Disabled and inactive text may be dimmer.
 MIN_CONTRAST = 3.0
 DIM_CONTRAST = 2.5
-# The light LAF's grey ladder, over its 406 PNGs: faces at luma 220-255 (DADDE0 is the menu bar
+# The light LAF's gray ladder, over its 406 PNGs: faces at luma 220-255 (DADDE0 is the menu bar
 # and docking title face, E6EAEE/EDF0F4 panels, FAFAFB/FFFFFF surfaces), lines at 207 and under (C0C5CA, CCCCCC),
-# nothing between 208 and 219. A grey at or above FACE_LUMA is a face, never a line.
+# nothing between 208 and 219. A gray at or above FACE_LUMA is a face, never a line.
 FACE_LUMA = 220.0
 LINE_LUMA = 207.0
-# Image pixels this saturated or more are tints (D5EEFF hover and selected-title faces), not greys.
+# Image pixels this saturated or more are tints (D5EEFF hover and selected-title faces), not grays.
 TINT_SAT = 0.1
 STATE_DISABLED = 8  # javax.swing.plaf.synth.SynthConstants.DISABLED
 # The JxBrowser view is never refreshed, applied or not: synchronous calls into the browser on the EDT can hang the
@@ -69,8 +69,8 @@ BROWSER_CLASSES = frozenset([
 	'com.teamdev.jxbrowser.view.swing.BrowserView',
 ])
 _browser = {}  # memo: Java class -> is a JxBrowser host
-# JIDE LabeledTextField (every QuickFilterField / QuickTableFilterField) copies its text field's colours in setEnabled,
-# which its updateUI runs before the text field's own updateUI: after a refresh it shows the previous LAF's colours.
+# JIDE LabeledTextField (every QuickFilterField / QuickTableFilterField) copies its text field's colors in setEnabled,
+# which its updateUI runs before the text field's own updateUI: after a refresh it shows the previous LAF's colors.
 LABELED = frozenset(['com.jidesoft.swing.LabeledTextField'])
 _labeled = {}  # memo: Java class -> is a LabeledTextField
 
@@ -143,7 +143,7 @@ def _name(obj):
 
 
 def _step(what, fn, *args):
-	"""One store's recolour/restore; a failure (e.g. reflection denied) is logged and the other stores still run."""
+	"""One store's recolor/restore; a failure (e.g. reflection denied) is logged and the other stores still run."""
 	try:
 		return fn(*args)
 	except InterruptedException:
@@ -153,7 +153,7 @@ def _step(what, fn, *args):
 		return 0
 
 
-# ---------------------------------------------------------------- colour mapping
+# ---------------------------------------------------------------- color mapping
 
 def _luma(c):
 	return 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue()
@@ -190,7 +190,7 @@ def _luminance(c):
 
 
 def Contrast(a, b):
-	"""WCAG contrast ratio of two colours, 1-21."""
+	"""WCAG contrast ratio of two colors, 1-21."""
 	la, lb = _luminance(a), _luminance(b)
 	if la < lb:
 		la, lb = lb, la
@@ -218,8 +218,8 @@ def Readable(fg, grounds, ratio=MIN_CONTRAST):
 	return best
 
 
-def _grey_anchor(L, face, P):
-	"""Piecewise-linear remap of a light-theme grey level: light faces become the face role, mid greys lines, dark
+def _gray_anchor(L, face, P):
+	"""Piecewise-linear remap of a light-theme gray level: light faces become the face role, mid grays lines, dark
 	glyphs text. 'inverse' is for surfaces already dark in the light theme (tool tips)."""
 	if face == 'inverse':
 		anchors = [(255.0, P['border']), (200.0, P['border']), (150.0, P['fg_muted']), (100.0, P['inverse']),
@@ -242,7 +242,7 @@ def _grey_anchor(L, face, P):
 
 
 def _map_fg(c, P, grounds=(), dim=False):
-	"""A text colour: by role for the LAF's known greys, else by luma; then made readable on every ground given (the
+	"""A text color: by role for the LAF's known grays, else by luma; then made readable on every ground given (the
 	state's background, the paired *.background key, or the face it is painted over)."""
 	role = FG_ROLES.get(_hex(c))
 	if role:
@@ -261,11 +261,11 @@ def _map_fg(c, P, grounds=(), dim=False):
 
 
 def _ground(face, P):
-	"""The ground text sits on when only the image face is known: the face at its darkest light-theme grey (DADDE0),
-	the lightest it gets under a dark theme, so a text colour that reads there reads on the whole face."""
+	"""The ground text sits on when only the image face is known: the face at its darkest light-theme gray (DADDE0),
+	the lightest it gets under a dark theme, so a text color that reads there reads on the whole face."""
 	if face == 'inverse':
 		return P['inverse']
-	return _grey_anchor(FACE_LUMA, face, P)
+	return _gray_anchor(FACE_LUMA, face, P)
 
 
 def _opaque(c):
@@ -283,7 +283,7 @@ def _map_bg(c, P, face='surface'):
 		return P['accent_fill']
 	if L < 110:
 		return P['inverse']
-	return _grey_anchor(L, face, P)
+	return _gray_anchor(L, face, P)
 
 
 def _with_alpha(newc, orig):
@@ -294,7 +294,7 @@ def _with_alpha(newc, orig):
 
 
 def _map_slot(c, idx, P, grounds=(), dim=False):
-	"""A StateInfo colour by ColorType id: 0 FOREGROUND, 1 BACKGROUND, 2 TEXT_FOREGROUND, 3 TEXT_BACKGROUND, 4 FOCUS."""
+	"""A StateInfo color by ColorType id: 0 FOREGROUND, 1 BACKGROUND, 2 TEXT_FOREGROUND, 3 TEXT_BACKGROUND, 4 FOCUS."""
 	if idx == 4:
 		return _with_alpha(P['focus'], c)
 	if idx in (0, 2):
@@ -303,7 +303,7 @@ def _map_slot(c, idx, P, grounds=(), dim=False):
 
 
 def _text_key(k):
-	"""True when a lower-cased UIDefaults or style-data key names a text colour (a *background is never one, whatever
+	"""True when a lower-cased UIDefaults or style-data key names a text color (a *background is never one, whatever
 	else its name says: TextField.background is a ground; textHighlight is the selection ground)."""
 	if 'background' in k or k == 'texthighlight':
 		return False
@@ -314,7 +314,7 @@ def _text_key(k):
 
 
 def _key_grounds(key, P, paired=None):
-	"""Where a text key's colour is painted: the mapped value of its *.background twin when there is one, else the
+	"""Where a text key's color is painted: the mapped value of its *.background twin when there is one, else the
 	image face its name implies; the selected top-level menu sits on the accent fill its image becomes."""
 	if paired is not None:
 		return [paired]
@@ -325,7 +325,7 @@ def _key_grounds(key, P, paired=None):
 
 
 def _map_key(key, c, P, grounds=()):
-	"""A UIDefaults or style-data colour by what its key name says it paints."""
+	"""A UIDefaults or style-data color by what its key name says it paints."""
 	k = key.lower()
 	if _text_key(k):
 		dim = 'disabled' in k or 'inactive' in k
@@ -380,7 +380,7 @@ def _pack(a, c):
 
 
 def _map_pixel(p, face, P):
-	"""One ARGB pixel: alpha kept; greys by _grey_anchor, pastels toward selection_bg, saturated fills to accent_fill
+	"""One ARGB pixel: alpha kept; grays by _gray_anchor, pastels toward selection_bg, saturated fills to accent_fill
 	shaded by their own luma (stays under the bright-tile limit)."""
 	u = p & 0xFFFFFFFF
 	a = (u >> 24) & 255
@@ -389,7 +389,7 @@ def _map_pixel(p, face, P):
 	c = Color((u >> 16) & 255, (u >> 8) & 255, u & 255)
 	L = _luma(c)
 	if _sat(c) < TINT_SAT:
-		return _pack(a, _grey_anchor(L, face, P))
+		return _pack(a, _gray_anchor(L, face, P))
 	if L >= 200 and _sat(c) < 0.6:
 		return _pack(a, _mix(P['selection_bg'], c, 0.25))
 	f = max(0.55, min(1.1, L / 170.0))
@@ -530,7 +530,7 @@ def _icon_key(key):
 
 
 def _recolor_styles(P, back, fwd, icons):
-	"""Replace every colour in every StateInfo colour table and style data map, plus chrome icons. back maps our
+	"""Replace every color in every StateInfo color table and style data map, plus chrome icons. back maps our
 	object -> original (identity), fwd original -> ours so a shared original always becomes the same object. Grounds
 	go first (slots 1 and 3) so each state's text (slots 0 and 2) is made readable on its own mapped background, else
 	on the style's default-state background, else on the face the style's bind name implies."""
@@ -629,7 +629,7 @@ def _restore_styles(back):
 	return n
 
 
-# ---------------------------------------------------------------- store 2: UIDefaults colours
+# ---------------------------------------------------------------- store 2: UIDefaults colors
 
 def _all_keys():
 	keys = []
@@ -640,7 +640,7 @@ def _all_keys():
 
 
 def _recolor_defaults(P, uiOrig):
-	"""UIManager.put a mapped ColorUIResource for every colour-valued key; remember whether the effective value came
+	"""UIManager.put a mapped ColorUIResource for every color-valued key; remember whether the effective value came
 	from the LAF table (revert = drop our override) or from a user-table override (revert = put it back). Grounds go
 	in the first pass so a text key is made readable on its mapped *.background twin in the second."""
 	d = UIManager.getDefaults()
@@ -697,7 +697,7 @@ def _to_buffered(img):
 
 
 def _recolor_image(src, face, P, memo):
-	"""A recoloured ARGB copy of src. memo[face] maps every distinct ARGB value seen in images of that face; the
+	"""A recolored ARGB copy of src. memo[face] maps every distinct ARGB value seen in images of that face; the
 	distinct values come from Java (Arrays.stream) and the output goes through map(), so no per-pixel Python loop
 	runs (the 406 LAF PNGs are 828k pixels but only ~5.8k distinct values: 0.6 s instead of 1.7 s cold)."""
 	src = _to_buffered(src)
@@ -716,7 +716,7 @@ def _recolor_image(src, face, P, memo):
 
 
 def _recolor_icon(icon, face, P):
-	"""Render a style icon to pixels, recolour it, wrap it as an ImageIcon+UIResource; None when it cannot be drawn."""
+	"""Render a style icon to pixels, recolor it, wrap it as an ImageIcon+UIResource; None when it cannot be drawn."""
 	try:
 		w = icon.getIconWidth()
 		h = icon.getIconHeight()
@@ -850,7 +850,7 @@ def _image_sources(key):
 
 
 def _prepare_images(P, sources):
-	"""Pure pixel work (safe off the EDT): recolour every listed path into {path: Image}."""
+	"""Pure pixel work (safe off the EDT): recolor every listed path into {path: Image}."""
 	memo = {}
 	done = {}
 	for path, src in sources:
@@ -863,7 +863,7 @@ def _prepare_images(P, sources):
 
 
 def _recolor_images(P, imgOrig, imgNew, prepared):
-	"""Put a recoloured copy of every LAF PNG under its path in both caches, remembering the entry it replaced."""
+	"""Put a recolored copy of every LAF PNG under its path in both caches, remembering the entry it replaced."""
 	key = P['key']
 	have = _theme_map(K_IMAGES, key)
 	have.putAll(prepared)
@@ -985,7 +985,7 @@ def _is_browser(c):
 def _skips(c, kit, applied):
 	"""Subtrees a refresh leaves alone: the JxBrowser view always; every design canvas (Kit.IsExcluded) while a theme
 	is applied. When none is applied the canvases are entered, so Swing content built under one while a theme was on
-	returns to the native UI: updateUI re-installs UIResource values only and leaves design colours alone."""
+	returns to the native UI: updateUI re-installs UIResource values only and leaves design colors alone."""
 	return _is_browser(c) or (applied and kit.IsExcluded(c))
 
 

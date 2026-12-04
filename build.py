@@ -5,7 +5,7 @@
 
 Needs a JDK (javac, release 11) and Python 3. The default output is dist/designerThemes.jar.
 The modules hold no hostnames and no environment names. An environments file maps a gateway address to an
-environment name and menu bar colour (see environments.example.json) and is used only when --environments names it,
+environment name and menu bar color (see environments.example.json) and is used only when --environments names it,
 so a plain build never contains an address. Without one no environment is detected or shown.
 Entries carry a fixed timestamp, so the same sources, JDK, OS and environments give the same jar.
 The jar is written beside the target and moved into place, so a jar a running Designer holds open
