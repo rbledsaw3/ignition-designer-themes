@@ -1,13 +1,19 @@
 # Ignition Designer themes
 
-A theme picker for the Ignition Designer (8.1.28). Start the Designer with one extra JVM argument and it adds three
-buttons to the main toolbar: a theme menu with 26 retro, light and dark themes, a repaint button and a
-default-theme button. A theme recolours the Designer's look and feel, editors, tables and trees, icons and the
-design canvas. Optionally, the menu bar is also coloured by environment and a status-bar field names the
-environment.
+A theme picker for the Ignition Designer (8.1.28).
 
-The theme code is Jython. It ships as one jar: the theme modules, a small loader, and a Java agent that applies the
-theme once the Designer window is up.
+Start the Designer with one extra JVM argument and it adds three buttons to the main toolbar:
+- a theme menu with 26 retro, light and dark themes
+- a repaint button
+- a default-theme button.
+
+A theme recolors the Designer's look and feel, editors, tables and trees, icons and the
+design canvas. Optionally, the menu bar is also coloured by environment and a status-bar field names the environment.
+
+The theme code is Jython. It ships as one jar containing:
+- the theme modules
+- a small loader
+- a Java agent that applies the theme once the Designer window is up
 
 ## Quick start
 
@@ -25,7 +31,7 @@ environment. To add one, build your own jar (below).
 
 ## Show the environment (optional, set when you build)
 
-To colour the menu bar and name the environment, the theme needs to know which environment each gateway is. This repo
+To color the menu bar and name the environment, the theme needs to know which environment each gateway is. This repo
 holds no hostnames and no environment names: you supply both when you build the jar.
 
 1. Copy `environments.example.json` to `environments.json`. Git ignores every `*environments*.json` except the example.
