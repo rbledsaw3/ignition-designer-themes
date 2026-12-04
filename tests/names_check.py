@@ -8,8 +8,8 @@ MODULES_DIR holds <Name>/code.py for each theme module. Each EXTRA_FILE (the loa
 1. Every name a file reads is bound where Python's own scoping can see it, is a builtin, or is a global the loader
    injects (lib, system) or a module attribute.
 2. Every lib.<Module> names a module. Every <name> in lib.<Module>.<name> is a module-level definition of that
-   module, whether it is written out, reached through a variable that is only ever set to lib.<Module>, or reached
-   through a function that returns lib.<Module>.
+   module, whether it is written out, reached through a variable that is only ever set to lib.<Module> (or a
+   parameter of that name), or reached through a function that returns lib.<Module>.
 3. Every _call('Module', 'name') and getattr(lib, 'Module') with literal arguments names a module and, with a
    function name, a definition in it. Every name in a LAYERS tuple is a module that defines ApplyTree and RevertTree.
 
@@ -102,10 +102,12 @@ def stands_for(node, aliases, helpers):
 
 
 def alias_variables(tree, helpers):
-    """Variables that are only ever bound to one theme module: name -> Module. Any other binding disqualifies."""
+    """Variables that stand for one theme module: name -> Module. Every assignment to the name is that module, and a
+    parameter of the same name is taken to carry it too, since a module is handed on under its own variable's name.
+    Any other binding (another value, a loop, an unpacking) disqualifies the name."""
     bindings, assigned = {}, {}
     for node in ast.walk(tree):
-        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Param)):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
             bindings[node.id] = bindings.get(node.id, 0) + 1
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             module = stands_for(node.value, {}, helpers)

@@ -73,7 +73,7 @@ accident.
 for the Designer window to show with its project loaded, waits 3 more seconds, then runs
 `import designerthemes; designerthemes.Activate()` in the Designer's own script manager. `designerthemes` is the loader
 in the jar. It gives each module the `lib` object and the `system` module as globals, and runs a module's code the
-first time `lib.<Name>` is used. `Activate` installs the theming layer, which can also be driven from the Designer's
+first time `lib.<Name>` is used; a module that fails to load is run again on its next use. `Activate` installs the theming layer, which can also be driven from the Designer's
 Script Console:
 
     import designerthemes
@@ -113,4 +113,4 @@ uses the default.
     src/loader_template.py         the Jython loader; build.py fills in its module list
     modules/<Name>/code.py         the theme modules (Jython 2.7): Startup, Theming, Laf, Components, Renderers,
                                    Editors, Canvas, Icons, Palette, Themes, Kit, Environments
-    tests/                         checks for the built jar, and for names the modules use but never define
+    tests/                         checks for the built jar, the loader, and names the modules use but never define

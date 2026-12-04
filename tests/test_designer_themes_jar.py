@@ -17,7 +17,9 @@
 7. Every name the modules read is defined, and every lib.<Module> use resolves (tests/names_check.py under python2.7):
    no half-done rename and no misspelled lib.<Module>.<name>. The checker is tested on a clean tree and on a tree
    with each kind of defect planted.
-8. Every entry has the fixed 1980 timestamp, and two builds give the same jar.
+8. The loader, run under python2.7 with stand-ins for its two Java classes (tests/loader_check.py): a module runs
+   once on first use, one that raises runs again on its next use, and a loaded one is a plain attribute of lib.
+9. Every entry has the fixed 1980 timestamp, and two builds give the same jar.
 
 Each check prints `ok - <id>: ...` or `FAIL - <id>: ...`. Needs a JDK and python2.7 on PATH. Exit 0 when every
 check holds, 1 on a failure, 2 when a tool is missing. Stdlib only.
@@ -39,7 +41,7 @@ ENVIRONMENTS = LIB + 'Environments/code.py'
 EPOCH = (1980, 1, 1, 0, 0, 0)
 COMPILE = "import sys; compile(open(sys.argv[1]).read(), sys.argv[1], 'exec')"
 REFERENCE = re.compile(r'\blib\.(\w+)')
-URL = re.compile(rb'https?://([A-Za-z0-9.-]+(?::[0-9]+)?)')
+URL = re.compile(rb'https?://([A-Za-z0-9._-]+(?::[0-9]+)?)')
 ADDRESSES_LINE = re.compile(r'^ADDRESSES = (\{.*\})$', re.M)
 COLORS_LINE = re.compile(r'^COLORS = (\{.*\})$', re.M)
 PLACEHOLDER_ADDRESSES = {'https://foo.corp.com:443': 'ALPHA', 'https://bar.baz.com:8802': 'BRAVO',
@@ -48,15 +50,17 @@ PLACEHOLDER_COLORS = {'ALPHA': '#9AD0F5', 'BRAVO': '#F5D49A', 'CHARLIE': '#D5A6F
 # The placeholders, the generic format example in build.py's usage message, and the test's own fixture.
 ALLOWED_HOSTS = {b'foo.corp.com', b'foo.corp.com:0', b'foo.corp.com:80', b'foo.corp.com:443', b'foo.corp.com:8080',
                  b'foo.corp.com:8802', b'foo.corp.com:65536', b'bar.baz.com:443', b'bar.baz.com:8802', b'qux.example.org:443',
-                 b'host:443', b'leak.example.net:443'}
+                 b'host:443', b'leak.example.net:443', b'foo_bar:8088'}
 failures = []
 
 NAMES_CHECK = os.path.join(ROOT, 'tests', 'names_check.py')
+LOADER_CHECK = os.path.join(ROOT, 'tests', 'loader_check.py')
 KIT = 'LOG = 1\n\n\ndef Set():\n    return LOG\n\n\ndef ApplyTree():\n    pass\n\n\ndef RevertTree():\n    pass\n'
 CLEAN_MODULES = {
     'Kit': KIT,
     'Good': ('def _kit():\n    return lib.Kit\n\n\ndef _twice(x):\n    return x * 2\n\n\ndef Run():\n'
              '    kit = lib.Kit\n    kit.Set()\n    _kit().Set()\n    lib.Kit.Set()\n    return _twice(lib.Kit.LOG)\n\n\n'
+             'def Passed(kit, other):\n    other.anything()\n    return kit.Set()\n\n\n'
              "LAYERS = ('Kit',)\n"),
 }
 BROKEN_MODULES = {
@@ -64,10 +68,12 @@ BROKEN_MODULES = {
     'Weak': 'def ApplyTree():\n    pass\n',
     'Bad': ('def _call(name, fn, *args):\n    pass\n\n\ndef _kit():\n    return lib.Kit\n\n\ndef Run():\n'
             "    kit = lib.Kit\n    _twicee(1)\n    lib.Kit.Setx()\n    kit.Sety()\n    _kit().Setz()\n    lib.Missing.Run()\n"
-            "    _call('Kit', 'Setw')\n    getattr(lib, 'Gone')\n\n\nLAYERS = ('Kit', 'Weak', 'Nope')\n"),
+            "    _call('Kit', 'Setw')\n    getattr(lib, 'Gone')\n\n\ndef Passed(kit):\n    return kit.Setp()\n\n\n"
+            "LAYERS = ('Kit', 'Weak', 'Nope')\n"),
 }
 PLANTED = ('_twicee is read but never defined', 'Kit.Setx is used but never defined', 'Kit.Sety is used but never defined',
-           'Kit.Setz is used but never defined', 'lib.Missing is not a theme module', '_call names Kit.Setw',
+           'Kit.Setz is used but never defined', 'Kit.Setp is used but never defined', 'lib.Missing is not a theme module',
+           '_call names Kit.Setw',
            "getattr(lib, 'Gone')", 'LAYERS names Nope', 'layer Weak does not define RevertTree')
 
 
@@ -299,10 +305,11 @@ def main():
                'a color that is not text': entry(color='5'),
                'one name with two colors': '{"https://foo.corp.com:443": {"name": "A", "color": "#000000"}, '
                                            '"https://bar.baz.com:443": {"name": "a", "color": "#FFFFFF"}}'}
-        good = ('https://foo.corp.com:443', 'https://foo.corp.com:8802', 'http://foo.corp.com:80', 'http://foo.corp.com:8080')
+        good = ('https://foo.corp.com:443', 'https://foo.corp.com:8802', 'http://foo.corp.com:80', 'http://foo.corp.com:8080',
+                'http://foo_bar:8088')
         wrongly_refused = [a for a in good if refused(build, tmp, entry(address='"%s"' % a))]
         check('addresses-accepted', not wrongly_refused,
-              'an https or http address with its port is accepted, the default port included'
+              'an https or http address with its port is accepted: the default port, and a host name with an underscore'
               + (': refused ' + ', '.join(wrongly_refused) if wrongly_refused else ''))
         accepted = [what for what, text in bad.items() if not refused(build, tmp, text)]
         try:
@@ -328,11 +335,16 @@ def main():
         write_modules(broken_root, BROKEN_MODULES)
         code, found = names_check(clean_root)
         check('names-checker-clean', code == 0 and found.strip() == 'names ok',
-              'the checker accepts a tree that reaches a module directly, through a variable and through a helper')
+              'the checker accepts a tree that reaches a module directly, through a variable, a parameter and a helper')
         code, found = names_check(broken_root)
         missed = [needle for needle in PLANTED if needle not in found]
         check('names-checker-catches', code == 1 and not missed,
               'the checker reports every planted defect' + (': missed ' + ', '.join(missed) if missed else ''))
+
+        done = subprocess.run(['python2.7', LOADER_CHECK, os.path.join(ROOT, 'src', 'loader_template.py')], capture_output=True, text=True)
+        check('loader-behavior', done.returncode == 0 and done.stdout.strip() == 'loader ok',
+              'the loader runs a module once on first use, runs a failed one again, and keeps a loaded one as a plain attribute'
+              + ('' if done.returncode == 0 else ': ' + ' | '.join((done.stdout + done.stderr).strip().splitlines()[-4:])))
 
         check('fixed-timestamps', all(i.date_time == EPOCH for i in z.infolist()), 'every entry has the 1980 timestamp')
         check('same-jar', read(plain) == read(again), 'two builds give the same jar')

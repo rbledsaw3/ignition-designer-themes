@@ -31,7 +31,7 @@ ENVIRONMENTS_MODULE = 'Environments'
 ADDRESSES_EMPTY = re.compile(r'^ADDRESSES = \{\}$', re.M)
 COLORS_EMPTY = re.compile(r'^COLORS = \{\}$', re.M)
 MODULE_NAME = re.compile(r'[A-Za-z][A-Za-z0-9]*')
-ADDRESS = re.compile(r'https?://[A-Za-z0-9.-]+:[0-9]{1,5}')
+ADDRESS = re.compile(r'https?://[A-Za-z0-9._-]+:[0-9]{1,5}')
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,15}')
 COLOR = re.compile(r'#[0-9A-Fa-f]{6}')
 
