@@ -14,7 +14,10 @@
 6. The command line, run from a copy of the repo that has an environments.json beside build.py, builds a jar with
    no address unless --environments names the file, and refuses an output that is not a .jar. .gitignore keeps
    built jars and environments files out of git.
-7. Every entry has the fixed 1980 timestamp, and two builds give the same jar.
+7. Every name the modules read is defined, and every lib.<Module> use resolves (tests/names_check.py under python2.7):
+   no half-done rename and no misspelled lib.<Module>.<name>. The checker is tested on a clean tree and on a tree
+   with each kind of defect planted.
+8. Every entry has the fixed 1980 timestamp, and two builds give the same jar.
 
 Each check prints `ok - <id>: ...` or `FAIL - <id>: ...`. Needs a JDK and python2.7 on PATH. Exit 0 when every
 check holds, 1 on a failure, 2 when a tool is missing. Stdlib only.
@@ -47,6 +50,25 @@ ALLOWED_HOSTS = {b'foo.corp.com', b'foo.corp.com:0', b'foo.corp.com:80', b'foo.c
                  b'foo.corp.com:8802', b'foo.corp.com:65536', b'bar.baz.com:443', b'bar.baz.com:8802', b'qux.example.org:443',
                  b'host:443', b'leak.example.net:443'}
 failures = []
+
+NAMES_CHECK = os.path.join(ROOT, 'tests', 'names_check.py')
+KIT = 'LOG = 1\n\n\ndef Set():\n    return LOG\n\n\ndef ApplyTree():\n    pass\n\n\ndef RevertTree():\n    pass\n'
+CLEAN_MODULES = {
+    'Kit': KIT,
+    'Good': ('def _kit():\n    return lib.Kit\n\n\ndef _twice(x):\n    return x * 2\n\n\ndef Run():\n'
+             '    kit = lib.Kit\n    kit.Set()\n    _kit().Set()\n    lib.Kit.Set()\n    return _twice(lib.Kit.LOG)\n\n\n'
+             "LAYERS = ('Kit',)\n"),
+}
+BROKEN_MODULES = {
+    'Kit': KIT,
+    'Weak': 'def ApplyTree():\n    pass\n',
+    'Bad': ('def _call(name, fn, *args):\n    pass\n\n\ndef _kit():\n    return lib.Kit\n\n\ndef Run():\n'
+            "    kit = lib.Kit\n    _twicee(1)\n    lib.Kit.Setx()\n    kit.Sety()\n    _kit().Setz()\n    lib.Missing.Run()\n"
+            "    _call('Kit', 'Setw')\n    getattr(lib, 'Gone')\n\n\nLAYERS = ('Kit', 'Weak', 'Nope')\n"),
+}
+PLANTED = ('_twicee is read but never defined', 'Kit.Setx is used but never defined', 'Kit.Sety is used but never defined',
+           'Kit.Setz is used but never defined', 'lib.Missing is not a theme module', '_call names Kit.Setw',
+           "getattr(lib, 'Gone')", 'LAYERS names Nope', 'layer Weak does not define RevertTree')
 
 
 def check(case, ok, what):
@@ -142,6 +164,19 @@ def refused(build, tmp, text):
     except SystemExit:
         return True
     return False
+
+
+def names_check(*paths):
+    """(exit code, output) of tests/names_check.py under python2.7."""
+    done = subprocess.run(['python2.7', NAMES_CHECK] + list(paths), capture_output=True, text=True)
+    return done.returncode, done.stdout
+
+
+def write_modules(root, modules):
+    for name, text in modules.items():
+        os.makedirs(os.path.join(root, name))
+        with open(os.path.join(root, name, 'code.py'), 'w') as f:
+            f.write(text)
 
 
 def command_line(tmp):
@@ -284,6 +319,20 @@ def main():
         if not compiles_as_python27(tmp, built.encode('utf-8')):
             uncompiled.append('Environments built with tables')
         check('python27-compile', not uncompiled, 'the loader and every module compile as Python 2.7' + (': ' + ', '.join(uncompiled) if uncompiled else ''))
+
+        code, found = names_check(os.path.join(ROOT, 'modules'), os.path.join(ROOT, 'src', 'loader_template.py'))
+        check('names-defined', code == 0, 'every name the modules read is defined, and every lib.<Module> use, _call, getattr(lib, ...) and layer resolves'
+              + ('' if code == 0 else ': ' + ' | '.join(found.strip().splitlines()[:4])))
+        clean_root, broken_root = os.path.join(tmp, 'names-clean'), os.path.join(tmp, 'names-broken')
+        write_modules(clean_root, CLEAN_MODULES)
+        write_modules(broken_root, BROKEN_MODULES)
+        code, found = names_check(clean_root)
+        check('names-checker-clean', code == 0 and found.strip() == 'names ok',
+              'the checker accepts a tree that reaches a module directly, through a variable and through a helper')
+        code, found = names_check(broken_root)
+        missed = [needle for needle in PLANTED if needle not in found]
+        check('names-checker-catches', code == 1 and not missed,
+              'the checker reports every planted defect' + (': missed ' + ', '.join(missed) if missed else ''))
 
         check('fixed-timestamps', all(i.date_time == EPOCH for i in z.infolist()), 'every entry has the 1980 timestamp')
         check('same-jar', read(plain) == read(again), 'two builds give the same jar')

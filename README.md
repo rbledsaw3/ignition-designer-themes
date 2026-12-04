@@ -113,4 +113,4 @@ uses the default.
     src/loader_template.py         the Jython loader; build.py fills in its module list
     modules/<Name>/code.py         the theme modules (Jython 2.7): Startup, Theming, Laf, Components, Renderers,
                                    Editors, Canvas, Icons, Palette, Themes, Kit, Environments
-    tests/                         checks for the built jar
+    tests/                         checks for the built jar, and for names the modules use but never define
